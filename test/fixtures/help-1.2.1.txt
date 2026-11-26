@@ -1,0 +1,18 @@
+caelara-mcp: one MCP server (stdio) for the ten Caelara Labs API suites. Powered by Caelara Labs.
+
+Usage:
+  npx -y @caelaralabs/mcp                     start the stdio MCP server (for MCP clients)
+  npx -y @caelaralabs/mcp init                free trial key, MCP client config and a connectivity check
+                                              (options: --email <address>, --config <path>, --dry-run)
+  npx -y @caelaralabs/mcp --print-config      print a ready-to-paste mcpServers entry
+  npx -y @caelaralabs/mcp --suites=geo,seo    load only some suites (also CAELARA_SUITES)
+  npx -y @caelaralabs/mcp --version           print the version
+
+Environment:
+  CAELARA_API_KEY          Caelara key sent as X-Caelara-Key (ck_trial_, ck_edge_ or ck_pass_)
+  CAELARA_NO_AUTO_TRIAL=1  never request a free trial automatically
+  CAELARA_X402_PAYMENT     optional pre-signed x402 v2 payment to forward
+  CAELARA_CLEARANCE        optional clearance_id from a Caelara Shield preflight
+  CAELARA_OFFLINE=1        use the bundled tool list only
+
+Without a key, calls answer with pay-per-call terms. Keys and prepaid packs: https://caelaralabs.com/pass/?src=workbench

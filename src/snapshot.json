@@ -1,0 +1,2165 @@
+{
+  "takenAt": "2026-11-21T00:08:51.927Z",
+  "suites": {
+    "api": [
+      {
+        "name": "company_intel_composite",
+        "description": "Company intelligence: web metadata + DNS + MX in one call",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Company domain, e.g. example.com"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      },
+      {
+        "name": "lead_verify_composite",
+        "description": "Lead verification: email deliverability signals + LinkedIn URL checks",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Lead email address"
+            },
+            "linkedin_url": {
+              "type": "string",
+              "description": "LinkedIn profile URL"
+            }
+          },
+          "required": [
+            "email"
+          ]
+        }
+      },
+      {
+        "name": "url_to_markdown",
+        "description": "Convert a web page to clean Markdown",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "seo_xray",
+        "description": "On-page SEO audit of a URL",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "email_mx_forensics",
+        "description": "MX / provider forensics for an email address",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Email address"
+            }
+          },
+          "required": [
+            "email"
+          ]
+        }
+      },
+      {
+        "name": "social_card_extractor",
+        "description": "Extract OpenGraph / Twitter card metadata",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "sitemap_crawler",
+        "description": "Parse a sitemap into a URL list",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Sitemap or site URL"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Max URLs (default 100)"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "html_table_parser",
+        "description": "Parse HTML tables into JSON",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL"
+            },
+            "html": {
+              "type": "string",
+              "description": "Raw HTML (alternative to url)"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "rss_json_normalizer",
+        "description": "Normalize RSS/Atom feeds to JSON",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Feed URL"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Max items (default 50)"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "prompt_firewall_structurer",
+        "description": "Scan a prompt for injection/PII and return a structured form",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string",
+              "description": "Prompt text"
+            },
+            "context": {
+              "type": "string",
+              "description": "Additional context"
+            },
+            "strict": {
+              "type": "boolean",
+              "description": "Strict mode"
+            }
+          },
+          "required": [
+            "prompt"
+          ]
+        }
+      }
+    ],
+    "social": [
+      {
+        "name": "video_viral_audit_composite",
+        "description": "Viral audit of a TikTok/YouTube video: metadata + hook score + hashtags + thumbnail",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "TikTok or YouTube video URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "creator_profile_composite",
+        "description": "Creator profile audit: bio-link page audit + engagement benchmark",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Link-in-bio or profile page URL"
+            },
+            "followers": {
+              "type": "integer",
+              "description": "Follower count"
+            },
+            "avg_likes": {
+              "type": "integer",
+              "description": "Average likes per post"
+            },
+            "avg_comments": {
+              "type": "integer",
+              "description": "Average comments per post"
+            },
+            "avg_views": {
+              "type": "integer",
+              "description": "Average views per post"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "tiktok_oembed",
+        "description": "TikTok video metadata via public oEmbed",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "TikTok video URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "youtube_metadata",
+        "description": "YouTube video metadata via public oEmbed + thumbnail URLs",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "YouTube video URL or id"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "reels_hook_scorer",
+        "description": "Score the opening hook of a Reel/Short/TikTok script or caption",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Script or caption (first lines matter most)"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "thumbnail_analyzer",
+        "description": "Analyze a thumbnail image: format, dimensions, aspect ratio, size",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Image URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "caption_hashtag_extractor",
+        "description": "Extract hashtags, mentions, links and emoji from a caption",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "caption": {
+              "type": "string",
+              "description": "Post caption"
+            }
+          },
+          "required": [
+            "caption"
+          ]
+        }
+      },
+      {
+        "name": "bio_link_auditor",
+        "description": "Audit a link-in-bio page: link count, platforms, CTA and tracking",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Bio link page URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "transcript_cleaner",
+        "description": "Clean a raw transcript/VTT/SRT: timestamps, fillers, duplicates",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "transcript": {
+              "type": "string",
+              "description": "Raw transcript text"
+            }
+          },
+          "required": [
+            "transcript"
+          ]
+        }
+      },
+      {
+        "name": "engagement_rate_calc",
+        "description": "Compute engagement rate metrics and benchmark tier",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "followers": {
+              "type": "integer",
+              "description": "Follower count"
+            },
+            "likes": {
+              "type": "integer",
+              "description": "Likes"
+            },
+            "comments": {
+              "type": "integer",
+              "description": "Comments"
+            },
+            "shares": {
+              "type": "integer",
+              "description": "Shares"
+            },
+            "saves": {
+              "type": "integer",
+              "description": "Saves"
+            },
+            "views": {
+              "type": "integer",
+              "description": "Views"
+            }
+          },
+          "required": [
+            "followers",
+            "likes"
+          ]
+        }
+      }
+    ],
+    "agent": [
+      {
+        "name": "agent_input_firewall",
+        "description": "Scan untrusted input: injection risk + PII redaction + sanitized text + allow/review/block verdict",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Untrusted input text"
+            },
+            "redact_pii": {
+              "type": "boolean",
+              "description": "Redact PII in sanitized output (default true)"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "agent_output_validator",
+        "description": "Validate LLM output: repair JSON, enforce schema, check grounding against a source, extract citations",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "output": {
+              "type": "string",
+              "description": "Raw LLM output"
+            },
+            "schema": {
+              "type": "object",
+              "description": "JSON Schema subset to enforce"
+            },
+            "source": {
+              "type": "string",
+              "description": "Source text for grounding check"
+            }
+          },
+          "required": [
+            "output"
+          ]
+        }
+      },
+      {
+        "name": "pii_redactor",
+        "description": "Redact emails, phones, SSNs, cards (Luhn), IPs, API keys and JWTs",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text to redact"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "prompt_injection_scanner",
+        "description": "Score text for prompt-injection patterns",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text to scan"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "token_compressor",
+        "description": "Compress text to a target ratio of its original length",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text to compress"
+            },
+            "ratio": {
+              "type": "number",
+              "description": "Target ratio 0.1-0.9 (default 0.5)"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "json_auto_repair",
+        "description": "Repair malformed JSON from LLM output",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Malformed JSON text"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "schema_enforcer",
+        "description": "Validate and coerce data to a JSON Schema",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "description": "Data to enforce"
+            },
+            "schema": {
+              "type": "object",
+              "description": "JSON Schema subset"
+            }
+          },
+          "required": [
+            "data",
+            "schema"
+          ]
+        }
+      },
+      {
+        "name": "hallucination_diff",
+        "description": "Flag answer sentences unsupported by the source text",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "Source / ground-truth text"
+            },
+            "answer": {
+              "type": "string",
+              "description": "Model answer to check"
+            }
+          },
+          "required": [
+            "source",
+            "answer"
+          ]
+        }
+      },
+      {
+        "name": "citation_extractor",
+        "description": "Extract URLs, DOIs, arXiv ids and author-year citations",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text containing citations"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "context_chunker",
+        "description": "Split text into token-bounded overlapping chunks",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text to chunk"
+            },
+            "max_tokens": {
+              "type": "integer",
+              "description": "Max tokens per chunk (default 500)"
+            },
+            "overlap": {
+              "type": "integer",
+              "description": "Overlap tokens (default 50)"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    ],
+    "compliance": [
+      {
+        "name": "domain_trust_composite",
+        "description": "Domain trust report: SPF/DMARC grade + security headers + certificate history + overall trust score",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Domain name, e.g. example.com"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      },
+      {
+        "name": "entity_kyb_composite",
+        "description": "Entity KYB screen: sanctions fuzzy match + VAT/EIN + IBAN/BIC + email disposable check with risk verdict",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Legal entity name"
+            },
+            "vat": {
+              "type": "string",
+              "description": "VAT number incl. country prefix, or US EIN"
+            },
+            "iban": {
+              "type": "string",
+              "description": "IBAN"
+            },
+            "bic": {
+              "type": "string",
+              "description": "BIC/SWIFT code"
+            },
+            "email": {
+              "type": "string",
+              "description": "Contact email"
+            },
+            "watchlist": {
+              "type": "array",
+              "description": "Optional extra names to screen against"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      {
+        "name": "spf_dmarc_grader",
+        "description": "Grade SPF and DMARC DNS records (A-F)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Domain name"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      },
+      {
+        "name": "ssl_cert_inspector",
+        "description": "Inspect certificate issuance history via Certificate Transparency",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Domain name"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      },
+      {
+        "name": "ip_asn_reputation",
+        "description": "ASN lookup and reserved/private range classification for an IP",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "ip": {
+              "type": "string",
+              "description": "IPv4 or IPv6 address"
+            }
+          },
+          "required": [
+            "ip"
+          ]
+        }
+      },
+      {
+        "name": "disposable_email_db",
+        "description": "Detect disposable / throwaway email domains and role accounts",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Email address or domain"
+            }
+          },
+          "required": [
+            "email"
+          ]
+        }
+      },
+      {
+        "name": "iban_bic_validator",
+        "description": "Validate IBAN (mod-97, country length) and BIC/SWIFT format",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "iban": {
+              "type": "string",
+              "description": "IBAN"
+            },
+            "bic": {
+              "type": "string",
+              "description": "BIC/SWIFT code"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "vat_ein_checkdigit",
+        "description": "Validate EU VAT number check digits and US EIN format",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string",
+              "description": "VAT number with country prefix, or US EIN (NN-NNNNNNN)"
+            }
+          },
+          "required": [
+            "number"
+          ]
+        }
+      },
+      {
+        "name": "sanctions_fuzzy_screen",
+        "description": "Fuzzy-match a name against a built-in seed list plus a caller-supplied watchlist",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Name to screen"
+            },
+            "watchlist": {
+              "type": "array",
+              "description": "Extra names to screen against"
+            },
+            "threshold": {
+              "type": "number",
+              "description": "Match threshold 0.5-1 (default 0.85)"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      {
+        "name": "security_headers_audit",
+        "description": "Fetch a URL and grade its HTTP security headers",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "URL or hostname to audit"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      }
+    ],
+    "ecom": [
+      {
+        "name": "product_intel_composite",
+        "description": "Product page intelligence: JSON-LD product, GTIN validation, SKU normalization, review sentiment, ad pixels and price signals",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Product page URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "storefront_xray_composite",
+        "description": "Storefront X-ray: platform, ad/analytics stack, payment options, structured data and Shopify catalog sample",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Storefront URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "jsonld_product_parser",
+        "description": "Extract schema.org Product data (offers, ratings, reviews) from a page",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL (or supply html)"
+            },
+            "html": {
+              "type": "string",
+              "description": "Raw HTML (or supply url)"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "shopify_feed_extractor",
+        "description": "Extract the public Shopify products.json catalog with pricing and stock summary",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Shopify store URL"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Products per page 1-250 (default 30)"
+            },
+            "page": {
+              "type": "integer",
+              "description": "Page number (default 1)"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "gtin_upc_validator",
+        "description": "Validate GTIN-8/12/13/14 (UPC/EAN) check digits and convert formats",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Barcode digits"
+            }
+          },
+          "required": [
+            "code"
+          ]
+        }
+      },
+      {
+        "name": "price_drop_comparator",
+        "description": "Compare a price series (or old/new price) and flag drops, lows and target hits",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "prices": {
+              "type": "array",
+              "description": "Price history, oldest first (numbers or {price,date})"
+            },
+            "old_price": {
+              "type": "number",
+              "description": "Previous price"
+            },
+            "new_price": {
+              "type": "number",
+              "description": "Current price"
+            },
+            "threshold_pct": {
+              "type": "number",
+              "description": "Drop/increase threshold percent (default 10)"
+            },
+            "target_price": {
+              "type": "number",
+              "description": "Target buy price"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "ad_pixel_detector",
+        "description": "Detect ad, analytics and marketing pixels (Meta, TikTok, GA4, GTM, Pinterest, etc.) with tag IDs",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL (or supply html)"
+            },
+            "html": {
+              "type": "string",
+              "description": "Raw HTML (or supply url)"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "currency_margin_calc",
+        "description": "Margin, markup, breakeven and target price with FX rate, fees, shipping and tax",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "cost": {
+              "type": "number",
+              "description": "Unit cost"
+            },
+            "price": {
+              "type": "number",
+              "description": "Selling price"
+            },
+            "fx_rate": {
+              "type": "number",
+              "description": "FX multiplier cost currency to price currency (default 1)"
+            },
+            "fee_pct": {
+              "type": "number",
+              "description": "Marketplace/payment fee percent"
+            },
+            "fixed_fee": {
+              "type": "number",
+              "description": "Fixed fee per order"
+            },
+            "shipping_cost": {
+              "type": "number",
+              "description": "Shipping cost in price currency"
+            },
+            "tax_pct": {
+              "type": "number",
+              "description": "Tax percent included in price"
+            },
+            "target_margin_pct": {
+              "type": "number",
+              "description": "Desired margin percent for suggested price"
+            },
+            "cost_currency": {
+              "type": "string",
+              "description": "Cost currency code"
+            },
+            "price_currency": {
+              "type": "string",
+              "description": "Price currency code"
+            }
+          },
+          "required": [
+            "cost",
+            "price"
+          ]
+        }
+      },
+      {
+        "name": "review_sentiment_parser",
+        "description": "Score review sentiment with aspect breakdown (quality, price, shipping, fit, service)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "reviews": {
+              "type": "array",
+              "description": "Array of review strings or {text, rating}"
+            },
+            "text": {
+              "type": "string",
+              "description": "Newline-separated reviews"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "sku_normalizer",
+        "description": "Normalize SKUs into canonical, compact and match-key forms",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "skus": {
+              "type": "array",
+              "description": "Array of SKU strings"
+            },
+            "sku": {
+              "type": "string",
+              "description": "Single SKU string"
+            }
+          },
+          "required": []
+        }
+      }
+    ],
+    "seo": [
+      {
+        "name": "geo_readiness_composite",
+        "description": "Generative-engine readiness score: llms.txt + AI crawler access + structured data + content clarity",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL to assess"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "technical_seo_composite",
+        "description": "Technical SEO audit: redirects, meta, canonical, headings, hreflang, schema, robots.txt with scored issues",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL to audit"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "llms_txt_auditor",
+        "description": "Fetch and audit /llms.txt (and llms-full.txt) against the llms.txt format",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Any URL on the target site"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "ai_bot_robots_check",
+        "description": "Check whether GPTBot, PerplexityBot, Google-Extended and other AI crawlers are allowed by robots.txt",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "URL (path is evaluated against robots.txt)"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "redirect_chain_tracer",
+        "description": "Trace a redirect chain hop by hop with loop detection and status issues",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Starting URL"
+            },
+            "max_hops": {
+              "type": "integer",
+              "description": "Max hops 1-10 (default 10)"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "schema_org_validator",
+        "description": "Extract and validate JSON-LD / microdata structured data on a page",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "serp_pixel_preview",
+        "description": "Pixel-width SERP snippet preview with truncation for desktop and mobile",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Page title"
+            },
+            "description": {
+              "type": "string",
+              "description": "Meta description"
+            },
+            "url": {
+              "type": "string",
+              "description": "Display URL"
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      },
+      {
+        "name": "keyword_ngrams_extractor",
+        "description": "Extract top keyword unigrams, bigrams and trigrams with density",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text to analyze"
+            },
+            "max_n": {
+              "type": "integer",
+              "description": "Largest n-gram size 1-3 (default 3)"
+            },
+            "top": {
+              "type": "integer",
+              "description": "Results per n-gram size (default 15)"
+            },
+            "include_stopwords": {
+              "type": "boolean",
+              "description": "Keep stopword-edged phrases"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "hreflang_validator",
+        "description": "Validate hreflang annotations: codes, x-default, self-reference and optional return links",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL"
+            },
+            "check_return_links": {
+              "type": "boolean",
+              "description": "Verify reciprocal links on up to 5 alternates (true/false)"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      {
+        "name": "broken_link_scanner",
+        "description": "Check outbound and internal links on a page for 4xx/5xx and dead hosts",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Page URL"
+            },
+            "max_links": {
+              "type": "integer",
+              "description": "Max links to check 1-40 (default 25)"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      }
+    ],
+    "docs": [
+      {
+        "name": "invoice_json_composite",
+        "description": "Convert raw invoice text into structured JSON: number, dates, currency, line items, totals and consistency checks",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Raw invoice text"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "universal_data_bridge",
+        "description": "Convert data between CSV, XML and JSON with format auto-detection and type inference",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "string",
+              "description": "Input document (string) or JSON value"
+            },
+            "from": {
+              "type": "string",
+              "description": "Source format: auto|csv|xml|json (default auto)"
+            },
+            "to": {
+              "type": "string",
+              "description": "Target format: json|csv|xml"
+            }
+          },
+          "required": [
+            "data",
+            "to"
+          ]
+        }
+      },
+      {
+        "name": "csv_to_typed_json",
+        "description": "Parse CSV into JSON rows with inferred number, boolean, null and date types",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "csv": {
+              "type": "string",
+              "description": "CSV text"
+            },
+            "delimiter": {
+              "type": "string",
+              "description": "Delimiter (auto-detected if omitted)"
+            },
+            "header": {
+              "type": "boolean",
+              "description": "First row is header (default true)"
+            }
+          },
+          "required": [
+            "csv"
+          ]
+        }
+      },
+      {
+        "name": "xml_to_json_clean",
+        "description": "Convert XML to clean JSON (attributes prefixed with @, repeated tags to arrays)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "xml": {
+              "type": "string",
+              "description": "XML text"
+            }
+          },
+          "required": [
+            "xml"
+          ]
+        }
+      },
+      {
+        "name": "markdown_to_sanitized_html",
+        "description": "Render markdown to HTML with all raw HTML escaped and unsafe URLs removed",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "markdown": {
+              "type": "string",
+              "description": "Markdown text"
+            }
+          },
+          "required": [
+            "markdown"
+          ]
+        }
+      },
+      {
+        "name": "html_to_clean_text",
+        "description": "Strip HTML to readable plain text, dropping scripts, styles and tags",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "html": {
+              "type": "string",
+              "description": "HTML text"
+            },
+            "keep_links": {
+              "type": "boolean",
+              "description": "Append link URLs in brackets"
+            }
+          },
+          "required": [
+            "html"
+          ]
+        }
+      },
+      {
+        "name": "regex_entity_extractor",
+        "description": "Extract emails, URLs, phones, IPs, dates, money, hashtags, mentions and more from text",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text to scan"
+            },
+            "types": {
+              "type": "array",
+              "description": "Entity types to extract (array of strings)"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "address_normalizer",
+        "description": "Normalize a postal address: casing, street/directional abbreviations, unit, ZIP and state",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Free-form address"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        }
+      },
+      {
+        "name": "phone_e164_formatter",
+        "description": "Format a phone number to E.164 with country detection and validity check",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "phone": {
+              "type": "string",
+              "description": "Phone number"
+            },
+            "country": {
+              "type": "string",
+              "description": "Default ISO-2 country code, e.g. US"
+            }
+          },
+          "required": [
+            "phone"
+          ]
+        }
+      },
+      {
+        "name": "dedupe_fuzzy_matcher",
+        "description": "Cluster near-duplicate strings using Jaro-Winkler and token similarity",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "description": "Array of strings"
+            },
+            "threshold": {
+              "type": "number",
+              "description": "Similarity threshold 0.5-1 (default 0.88)"
+            }
+          },
+          "required": [
+            "items"
+          ]
+        }
+      }
+    ],
+    "crypto": [
+      {
+        "name": "token_safety_composite",
+        "description": "Safety score for an EVM or Solana token: contract/mint authority checks, holder concentration, on-chain liquidity depth, pool age and trade-flow flags",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Token contract (0x...) or Solana mint address"
+            },
+            "chain": {
+              "type": "string",
+              "description": "Chain: base|ethereum|arbitrum|optimism (default base)"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        }
+      },
+      {
+        "name": "wallet_portfolio_composite",
+        "description": "USD portfolio for an EVM or Solana wallet: native balance, major token balances, prices and allocation",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Wallet address (0x... or Solana)"
+            },
+            "chain": {
+              "type": "string",
+              "description": "Chain: base|ethereum|arbitrum|optimism (EVM, default base). Solana is auto-detected from the address format"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        }
+      },
+      {
+        "name": "solana_mint_auditor",
+        "description": "Audit a Solana SPL mint: mint/freeze authority, supply, decimals, Token-2022 extensions and top-holder concentration",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "mint": {
+              "type": "string",
+              "description": "Solana mint address"
+            }
+          },
+          "required": [
+            "mint"
+          ]
+        }
+      },
+      {
+        "name": "base_erc20_inspector",
+        "description": "Inspect an ERC-20 on Base or another EVM chain: name, symbol, decimals, supply, owner, proxy slot and risky function selectors",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Token contract address"
+            },
+            "chain": {
+              "type": "string",
+              "description": "Chain: base|ethereum|arbitrum|optimism (default base)"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        }
+      },
+      {
+        "name": "dex_liquidity_depth",
+        "description": "On-chain liquidity pools for a token with liquidity, volume, and estimated price impact for $100 to $100k trades",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "token": {
+              "type": "string",
+              "description": "Token address (EVM or Solana mint)"
+            },
+            "chain": {
+              "type": "string",
+              "description": "DexScreener chain id filter, e.g. base, solana, ethereum"
+            }
+          },
+          "required": [
+            "token"
+          ]
+        }
+      },
+      {
+        "name": "stablecoin_depeg_monitor",
+        "description": "Peg deviation in basis points for major stablecoins from independent market data feeds",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "symbols": {
+              "type": "string",
+              "description": "Comma list from USDT,USDC,DAI (default all)"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "gas_fee_estimator",
+        "description": "Live gas price and USD cost estimates for transfers, ERC-20 transfers and token-trade contract calls on EVM chains",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "chain": {
+              "type": "string",
+              "description": "Chain: base|ethereum|arbitrum|optimism (default base)"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "tx_hash_decoder",
+        "description": "Decode an EVM transaction: status, fee, method selector, ERC-20 transfers and approvals",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "type": "string",
+              "description": "Transaction hash (0x + 64 hex)"
+            },
+            "chain": {
+              "type": "string",
+              "description": "Chain: base|ethereum|arbitrum|optimism (default base)"
+            }
+          },
+          "required": [
+            "hash"
+          ]
+        }
+      },
+      {
+        "name": "address_checksum_validator",
+        "description": "Validate an EVM address (EIP-55 checksum) or Solana address (base58, 32 bytes) and return the canonical form",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Address to validate"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        }
+      },
+      {
+        "name": "token_price_aggregator",
+        "description": "Median USD price for a ticker across Coinbase, Kraken and Bitstamp with spread, plus on-chain pool price when a contract address is supplied",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "Ticker, e.g. ETH, BTC, SOL"
+            },
+            "address": {
+              "type": "string",
+              "description": "Optional token contract/mint for on-chain pool pricing"
+            }
+          },
+          "required": [
+            "symbol"
+          ]
+        }
+      }
+    ],
+    "geo": [
+      {
+        "name": "global_scheduling_composite",
+        "description": "Find meeting slots that fall inside working hours for every participant timezone, skipping weekends and public holidays, with per-participant local times",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "timezones": {
+              "type": "string",
+              "description": "Comma list of IANA timezones; the first is the organizer whose local day anchors the search"
+            },
+            "date": {
+              "type": "string",
+              "description": "Organizer-local date YYYY-MM-DD (default today)"
+            },
+            "duration_minutes": {
+              "type": "integer",
+              "description": "Meeting length in minutes (default 60)"
+            },
+            "work_start": {
+              "type": "string",
+              "description": "Working day start HH:MM (default 09:00)"
+            },
+            "work_end": {
+              "type": "string",
+              "description": "Working day end HH:MM (default 17:00)"
+            },
+            "countries": {
+              "type": "string",
+              "description": "Comma list of ISO alpha-2 codes aligned with timezones, used to skip public holidays"
+            }
+          },
+          "required": [
+            "timezones"
+          ]
+        }
+      },
+      {
+        "name": "cross_border_checkout_composite",
+        "description": "Cross-border checkout quote: FX conversion into the destination currency, VAT/GST, postal-code validation and EU reverse-charge eligibility",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "description": "Order subtotal in the source currency"
+            },
+            "currency": {
+              "type": "string",
+              "description": "Source currency ISO 4217 code, e.g. USD"
+            },
+            "country": {
+              "type": "string",
+              "description": "Destination country (ISO alpha-2, e.g. DE)"
+            },
+            "postal_code": {
+              "type": "string",
+              "description": "Destination postal code to validate"
+            },
+            "prices_include_tax": {
+              "type": "string",
+              "description": "true when the amount already includes tax"
+            },
+            "vat_id": {
+              "type": "string",
+              "description": "Buyer VAT ID for B2B reverse-charge screening (format only, not VIES-verified)"
+            },
+            "origin_country": {
+              "type": "string",
+              "description": "Seller country (ISO alpha-2) for reverse-charge screening"
+            }
+          },
+          "required": [
+            "amount",
+            "currency",
+            "country"
+          ]
+        }
+      },
+      {
+        "name": "timezone_converter",
+        "description": "Convert a date-time between IANA timezones with offsets, abbreviations and DST flags",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Source IANA timezone, e.g. America/New_York"
+            },
+            "to": {
+              "type": "string",
+              "description": "Comma list of target IANA timezones"
+            },
+            "time": {
+              "type": "string",
+              "description": "ISO 8601 time; wall time is read in the source timezone (default now)"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
+        }
+      },
+      {
+        "name": "business_hours_calc",
+        "description": "Is a location open right now (or at a given instant) and when does it next open or close",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "tz": {
+              "type": "string",
+              "description": "IANA timezone of the business"
+            },
+            "start": {
+              "type": "string",
+              "description": "Opening time HH:MM (default 09:00)"
+            },
+            "end": {
+              "type": "string",
+              "description": "Closing time HH:MM (default 17:00)"
+            },
+            "days": {
+              "type": "string",
+              "description": "Comma list of open weekdays, 0=Sunday..6=Saturday (default 1,2,3,4,5)"
+            },
+            "at": {
+              "type": "string",
+              "description": "ISO 8601 instant to evaluate (default now)"
+            }
+          },
+          "required": [
+            "tz"
+          ]
+        }
+      },
+      {
+        "name": "public_holiday_lookup",
+        "description": "Public holidays for a country and year, with an optional is-holiday check for one date",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "country": {
+              "type": "string",
+              "description": "ISO alpha-2 country code"
+            },
+            "year": {
+              "type": "integer",
+              "description": "Year (default current)"
+            },
+            "date": {
+              "type": "string",
+              "description": "Optional YYYY-MM-DD to test"
+            }
+          },
+          "required": [
+            "country"
+          ]
+        }
+      },
+      {
+        "name": "live_fx_rates",
+        "description": "Live currency (FX) rates for a base currency with optional amount conversion",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "string",
+              "description": "Base currency ISO 4217 (default USD)"
+            },
+            "symbols": {
+              "type": "string",
+              "description": "Comma list of target currencies (default major set)"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Amount of the base currency to convert"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "vat_gst_rate_lookup",
+        "description": "Standard and reduced VAT/GST rates for a country with optional tax amount calculation",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "country": {
+              "type": "string",
+              "description": "ISO alpha-2 country code"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Net amount to compute tax on"
+            }
+          },
+          "required": [
+            "country"
+          ]
+        }
+      },
+      {
+        "name": "postal_code_validator",
+        "description": "Validate and normalize a postal code for a country",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "country": {
+              "type": "string",
+              "description": "ISO alpha-2 country code"
+            },
+            "code": {
+              "type": "string",
+              "description": "Postal code to validate"
+            }
+          },
+          "required": [
+            "country",
+            "code"
+          ]
+        }
+      },
+      {
+        "name": "country_iso_enricher",
+        "description": "Resolve a country name or ISO code to alpha-2/alpha-3/numeric codes, currency, calling code, region, capital and primary timezone",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "Country name, alpha-2, alpha-3 or numeric code"
+            }
+          },
+          "required": [
+            "q"
+          ]
+        }
+      },
+      {
+        "name": "distance_haversine_calc",
+        "description": "Great-circle distance, initial bearing and midpoint between two coordinates",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "lat1": {
+              "type": "number",
+              "description": "Latitude of point A"
+            },
+            "lon1": {
+              "type": "number",
+              "description": "Longitude of point A"
+            },
+            "lat2": {
+              "type": "number",
+              "description": "Latitude of point B"
+            },
+            "lon2": {
+              "type": "number",
+              "description": "Longitude of point B"
+            }
+          },
+          "required": [
+            "lat1",
+            "lon1",
+            "lat2",
+            "lon2"
+          ]
+        }
+      }
+    ],
+    "media": [
+      {
+        "name": "brand_kit_composite",
+        "description": "Build a brand kit from a domain: best-resolution icon, extracted palette with accessible text colors, initials avatar and badge assets",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Brand domain, e.g. stripe.com"
+            },
+            "name": {
+              "type": "string",
+              "description": "Brand display name (default derived from the domain)"
+            },
+            "color": {
+              "type": "string",
+              "description": "Brand color override (hex, with or without #)"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      },
+      {
+        "name": "dynamic_social_card_composite",
+        "description": "Generate a full social-card set (Open Graph, Twitter, square, story) as SVG with a QR code, meta tags and alt text",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Card headline"
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "Supporting line"
+            },
+            "brand": {
+              "type": "string",
+              "description": "Brand label shown on the card"
+            },
+            "url": {
+              "type": "string",
+              "description": "Destination URL; adds a QR code and domain label"
+            },
+            "theme": {
+              "type": "string",
+              "description": "dark (default) or light"
+            },
+            "accent": {
+              "type": "string",
+              "description": "Accent color (hex, with or without #)"
+            },
+            "bg": {
+              "type": "string",
+              "description": "Background color (hex, with or without #)"
+            },
+            "fg": {
+              "type": "string",
+              "description": "Text color (hex, with or without #)"
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      },
+      {
+        "name": "edge_og_svg_generator",
+        "description": "Render an Open Graph card (default 1200x630) as SVG",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Headline"
+            },
+            "subtitle": {
+              "type": "string",
+              "description": "Supporting line"
+            },
+            "brand": {
+              "type": "string",
+              "description": "Brand label"
+            },
+            "theme": {
+              "type": "string",
+              "description": "dark (default) or light"
+            },
+            "bg": {
+              "type": "string",
+              "description": "Background color (hex, with or without #)"
+            },
+            "fg": {
+              "type": "string",
+              "description": "Text color (hex, with or without #)"
+            },
+            "accent": {
+              "type": "string",
+              "description": "Accent color (hex, with or without #)"
+            },
+            "width": {
+              "type": "integer",
+              "description": "Width in px (200-4000, default 1200)"
+            },
+            "height": {
+              "type": "integer",
+              "description": "Height in px (200-4000, default 630)"
+            },
+            "format": {
+              "type": "string",
+              "description": "json (default, includes svg + data URI) or svg (raw image/svg+xml)"
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      },
+      {
+        "name": "qr_code_svg_builder",
+        "description": "Encode text or a URL as a scannable QR code SVG",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Text or URL to encode (max 1000 bytes)"
+            },
+            "ecc": {
+              "type": "string",
+              "description": "Error correction: L, M (default), Q or H"
+            },
+            "size": {
+              "type": "integer",
+              "description": "Rendered size in px (64-2048, default 256)"
+            },
+            "margin": {
+              "type": "integer",
+              "description": "Quiet zone in modules (0-16, default 4)"
+            },
+            "fg": {
+              "type": "string",
+              "description": "Module color (hex, with or without #)"
+            },
+            "bg": {
+              "type": "string",
+              "description": "Background color (hex, with or without #)"
+            },
+            "format": {
+              "type": "string",
+              "description": "json (default, includes svg + data URI) or svg (raw image/svg+xml)"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "color_palette_extractor",
+        "description": "Extract a dominant-color palette from a PNG or SVG image, or normalize a list of colors, with contrast ratios",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Image URL (PNG or SVG are pixel/markup sampled)"
+            },
+            "colors": {
+              "type": "string",
+              "description": "Comma list of hex colors to analyze instead of an image"
+            },
+            "count": {
+              "type": "integer",
+              "description": "Number of colors (1-12, default 5)"
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "favicon_hd_resolver",
+        "description": "Find the highest-resolution icon a domain publishes (SVG, apple-touch, Android, favicon) with dimensions",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "description": "Domain or URL, e.g. github.com"
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        }
+      },
+      {
+        "name": "avatar_initials_svg",
+        "description": "Generate a deterministic initials avatar SVG with an accessible text color",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Person or company name"
+            },
+            "size": {
+              "type": "integer",
+              "description": "Size in px (24-1024, default 128)"
+            },
+            "shape": {
+              "type": "string",
+              "description": "circle (default), rounded or square"
+            },
+            "bg": {
+              "type": "string",
+              "description": "Background color (default derived from the name) (hex, with or without #)"
+            },
+            "fg": {
+              "type": "string",
+              "description": "Text color (default chosen for contrast) (hex, with or without #)"
+            },
+            "format": {
+              "type": "string",
+              "description": "json (default, includes svg + data URI) or svg (raw image/svg+xml)"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      {
+        "name": "badge_shield_generator",
+        "description": "Generate a status badge SVG (label | message) in flat or flat-square style",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "description": "Left label"
+            },
+            "message": {
+              "type": "string",
+              "description": "Right message"
+            },
+            "color": {
+              "type": "string",
+              "description": "Message background color (default 2ea44f) (hex, with or without #)"
+            },
+            "label_color": {
+              "type": "string",
+              "description": "Label background color (default 555555) (hex, with or without #)"
+            },
+            "style": {
+              "type": "string",
+              "description": "flat (default) or flat-square"
+            },
+            "format": {
+              "type": "string",
+              "description": "json (default, includes svg + data URI) or svg (raw image/svg+xml)"
+            }
+          },
+          "required": [
+            "label",
+            "message"
+          ]
+        }
+      },
+      {
+        "name": "aspect_ratio_calc",
+        "description": "Reduce dimensions to an aspect ratio, name the closest standard ratio, scale to a target and map to social-media presets",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "description": "Width"
+            },
+            "height": {
+              "type": "integer",
+              "description": "Height"
+            },
+            "target_width": {
+              "type": "integer",
+              "description": "Scale to this width"
+            },
+            "target_height": {
+              "type": "integer",
+              "description": "Scale to this height"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ]
+        }
+      },
+      {
+        "name": "image_meta_inspector",
+        "description": "Inspect a remote image: format, dimensions, animation, alpha, size and content type from the file header",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Image URL"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      }
+    ]
+  }
+}

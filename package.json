@@ -1,0 +1,46 @@
+{
+  "name": "@caelaralabs/mcp",
+  "version": "1.2.4",
+  "mcpName": "com.caelaralabs/mcp",
+  "description": "One MCP server for the ten Caelara Labs API suites, powered by Caelara Labs: web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media tools, each screened before it runs and answered with a verifiable receipt.",
+  "type": "module",
+  "bin": {
+    "caelara-mcp": "dist/cli.js"
+  },
+  "main": "./dist/registry.js",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/postbuild.mjs",
+    "snapshot": "node scripts/snapshot.mjs",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "api",
+    "agents",
+    "x402",
+    "cursor",
+    "windsurf"
+  ],
+  "author": "Caelara Labs <ops@caelaralabs.com>",
+  "license": "MIT",
+  "homepage": "https://edge.caelaralabs.com"
+}

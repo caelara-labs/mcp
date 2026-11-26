@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "caelara": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@caelaralabs/mcp"
+      ],
+      "env": {
+        "CAELARA_API_KEY": "<your Caelara key>"
+      }
+    }
+  }
+}

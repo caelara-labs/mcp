@@ -1,0 +1,18 @@
+# Smithery configuration for @caelaralabs/mcp (stdio), the Open Edge Network tools by Caelara Labs.
+# The key is optional: without it the server starts, lists its tools and answers discovery, so keyless checks pass;
+# `npx -y @caelaralabs/mcp init` saves a free trial key outside the project.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      caelaraKey:
+        type: string
+        description: Optional Caelara key (ck_trial_, ck_edge_ or ck_pass_). Leave empty to start without one.
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', '@caelaralabs/mcp'],
+      env: config.caelaraKey ? { CAELARA_KEY: config.caelaraKey } : {}
+    })
+  exampleConfig: {}
