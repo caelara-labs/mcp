@@ -72,6 +72,8 @@ export function discoveryUrl(host) {
 }
 
 // ---------------------------------------------------------------- crypto helpers (WebCrypto only)
+// Node 18 has WebCrypto only as node:crypto.webcrypto; browsers, Workers and Node 20+ have the global.
+const crypto = globalThis.crypto ?? (await import('node:crypto')).webcrypto
 const enc = new TextEncoder()
 export const canonicalJson = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map(canonicalJson).join(',')}]` : `{${Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(',')}}`)
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
