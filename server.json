@@ -3,14 +3,14 @@
   "name": "com.caelaralabs/mcp",
   "title": "Caelara Labs MCP",
   "description": "Caelara Labs API suites in one local MCP server: SEO, compliance, agent safety, commerce and more.",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "websiteUrl": "https://edge.caelaralabs.com",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@caelaralabs/mcp",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "transport": {
         "type": "stdio"
       },
