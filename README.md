@@ -1,14 +1,52 @@
 # @caelaralabs/mcp
 
+[![npm](https://img.shields.io/npm/v/@caelaralabs/mcp?label=npm&color=7FC8A0)](https://www.npmjs.com/package/@caelaralabs/mcp)
+[![ci](https://github.com/caelara-labs/mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/caelara-labs/mcp/actions/workflows/ci.yml)
 [![caelara-labs/mcp MCP server](https://glama.ai/mcp/servers/caelara-labs/mcp/badges/score.svg)](https://glama.ai/mcp/servers/caelara-labs/mcp)
 
-One MCP server for all ten Caelara Labs API suites: tools for web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media. Powered by Caelara Labs (https://caelaralabs.com).
+One MCP server for the Caelara Labs edge: pre-execution screening, deterministic sandboxed execution, scoped sub-keys and offline-verifiable Ed25519 receipts, plus tools for web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media. Powered by Caelara Labs (https://caelaralabs.com) · Software that decides, never custody.
 
+## Quickstart (10 seconds)
+
+```bash
+npx -y @caelaralabs/mcp init
 ```
+
+Sets up a trial key for this installation, adds the server to `~/.cursor/mcp.json` (existing entries are kept, with a `.bak` copy) and checks that a suite answers. Pass `--config <path>` for any other MCP client that reads an `mcpServers` JSON file, or `--dry-run` to preview. Then run the server with:
+
+```bash
 npx -y @caelaralabs/mcp
 ```
 
 Works with any MCP client that runs a stdio server: Cursor, Windsurf, Cline, Zed and desktop assistants. Node 18 or newer.
+
+## Runnable examples
+
+Clone the repository and run them with plain Node: no install step, no build, no dependencies.
+
+```bash
+git clone https://github.com/caelara-labs/mcp && cd mcp
+
+node examples/verify-receipt-offline.mjs    # offline Ed25519 receipt verification: no key, no network
+node examples/sandbox-and-receipt.mjs       # deterministic JS sandbox + an execution receipt checked locally
+node examples/scoped-subkey-guard.mjs       # scoped sub-key + policy guard + offline verification of the signed pass
+```
+
+| Example | What it shows |
+|---|---|
+| [`examples/sandbox-and-receipt.mjs`](examples/sandbox-and-receipt.mjs) | Runs the same JavaScript twice in the edge sandbox (no network, filesystem or environment; 50 ms; 32 MB), shows both runs return the same result and result hash, then checks the Ed25519 execution receipt locally and that it names the SHA-256 of this exact code. Without a key it verifies the bundled sample receipt. |
+| [`examples/scoped-subkey-guard.mjs`](examples/scoped-subkey-guard.mjs) | Mints a sub-key that may call only the policy guard, with a hard cap and a 5-minute expiry; asks the guard about an action with only the payload's SHA-256; verifies the signed pass offline; shows a call outside the sub-key's scope being refused; and always revokes the sub-key. Sub-keys are minted from a `ck_edge_` or `ck_pass_` key. |
+| [`examples/verify-receipt-offline.mjs`](examples/verify-receipt-offline.mjs) | Checks a real network-signed receipt against a pinned copy of `https://api.caelaralabs.com/.well-known/jwks.json` (`--live` refreshes it), then shows a one-character change being rejected. |
+
+```text
+$ node examples/sandbox-and-receipt.mjs
+code        input.orders.filter((o) => o.status === "shipped").map((o) => o.id).sort().join(",")
+result      "A-09,A-17" (exit 0, 0 and 0 ms)
+same twice  yes: same result and result hash on both runs
+signature   VALID, checked locally against oen-e507b0f5aef381b9
+bound       the receipt names the SHA-256 of this exact code
+tamper      one changed character is rejected
+```
 
 **Where calls go:** every tool call is sent to the matching Caelara Labs edge API at `https://<suite>.caelaralabs.com`, through that suite's `/mcp` endpoint. Only this thin server runs locally, and it does not log or store requests.
 
@@ -39,18 +77,17 @@ npx -y @caelaralabs/mcp --print-config
 
 Load only some suites with `--suites=compliance,seo,geo` or `CAELARA_SUITES=compliance,seo,geo`.
 
-## Keys and payment
+## Keys
 
 | Variable | Purpose |
 |---|---|
-| `CAELARA_API_KEY` | Your Caelara key, sent as `X-Caelara-Key`. A trial key (`ck_trial_`), a free developer key (`ck_edge_`) and a prepaid key (`ck_pass_`) all work the same way. Optional: without it the server uses `~/.caelaralabs/credentials.json` or a free trial (First-Call Fuel). |
-| `CAELARA_NO_AUTO_TRIAL=1` | Optional. Never request a free trial automatically. |
-| `CAELARA_X402_PAYMENT` | Optional pre-signed x402 v2 payment, forwarded as `PAYMENT-SIGNATURE` (and `X-PAYMENT` for older hosts). This server never holds a wallet or signs payments. |
+| `CAELARA_API_KEY` | Your Caelara key, sent as `X-Caelara-Key`. Every Caelara key type works the same way. Optional: without it the server uses `~/.caelaralabs/credentials.json` or sets up a trial key (see below). Keys: https://caelaralabs.com |
+| `CAELARA_NO_AUTO_TRIAL=1` | Optional. Never set up a trial key automatically. |
 | `CAELARA_CLEARANCE` | Optional. The `clearance_id` from a Caelara Shield preflight (`POST https://shield.caelaralabs.com/v1/shield/preflight`), forwarded as `X-Caelara-Clearance`. Opt-in: nothing changes without it. |
 | `CAELARA_SUITES` | Optional suite list (default: all ten). |
 | `CAELARA_OFFLINE=1` | Optional. Skip the live refresh and use the bundled tool list only. |
 
-Without a key or a payment, a tool call never crashes: it returns a readable `payment_required` result with the price per call, where to get a key or a one-time prepaid pack (https://caelaralabs.com/pass/?src=workbench), the network discovery file (https://edge.caelaralabs.com/.well-known/open-edge.json) and the suite's x402 terms (USDC on Base), so an agent sees the price before paying. The key is never printed.
+Without a key, a tool call never crashes: it returns a readable result that says where to get a key and links the network discovery file (https://edge.caelaralabs.com/.well-known/open-edge.json). The key is never printed.
 
 ## Tools
 
@@ -71,7 +108,7 @@ Tool names are `caelara_<suite>_<tool>`. The server starts from a bundled tool l
 
 Full input schemas: `https://<suite>.caelaralabs.com/openapi.json`, or the suite's `/mcp` `tools/list`.
 
-**Network tool:** `shield_check_expenditure` is listed whatever suites you load. It checks a spend before your payment service is called (per-payment and daily limits, blocked categories, a merchant allow-list, an approval threshold and a screen of the merchant domain) and answers allow, escalate (with a one-tap approval) or block, with a hash-only signed clearance receipt. It never pays or moves money and refuses card numbers and wallet addresses. Heuristic screening — will miss attacks.
+**Network tool:** `shield_check_expenditure` is listed whatever suites you load. It checks a spend before your own payment service is called (limits, blocked categories, a merchant allow-list, an approval threshold and a screen of the merchant domain) and answers allow, escalate (with a one-tap approval) or block, with a hash-only signed clearance receipt. It never moves anything and refuses card numbers and wallet addresses. Heuristic screening — will miss attacks.
 
 ## Develop
 
@@ -80,6 +117,7 @@ npm install
 npm run build
 npm test
 node dist/cli.js --help
+node examples/verify-receipt-offline.mjs
 npm run snapshot   # refresh the bundled tool list from the live suites
 ```
 
@@ -87,45 +125,27 @@ npm run snapshot   # refresh the bundled tool list from the live suites
 
 MIT. Powered by Caelara Labs · ops@caelaralabs.com.
 
-## First-Call Fuel: a trial key with no signup
+## Trial key on first use
 
-The first time you run `npx -y @caelaralabs/mcp init`, or the first time the server handles a tool call without a key, it requests a free
-trial key for this installation: 50 calls over 7 days, no card.
+The first time you run `init`, or the first time the server handles a tool call without a key, it sets up a trial key for this installation.
 
-- **What is sent:** only a SHA-256 hash of `caelara-install-v1|<hostname>|<username>|<home directory>`. The raw hostname, username
-  and path never leave your machine. The same installation always gets the same trial back (no duplicates); a different user,
-  home directory or CI runner gets its own. The service also applies per-network rate limits.
-- **Where it is kept:** `~/.caelaralabs/credentials.json`, readable by you only (mode 0600 on macOS and Linux; on Windows the file
-  sits in your user profile, which Windows protects with its own permissions). It is never written into a project folder or into
-  your MCP client config, and it is only ever printed masked.
-- **Order of precedence:** `CAELARA_API_KEY` in the environment, then the saved credentials, then a free trial, then no key (each call
-  then answers with its x402 pay-per-call terms).
-- **Opt out:** set `CAELARA_NO_AUTO_TRIAL=1`. Nothing is requested during the MCP handshake; provisioning happens only before the
-  first tool call.
-- **When the trial runs out:** buy a one-time prepaid pack at https://caelaralabs.com/pass/?src=workbench (card or PayPal), or pay per call with x402 USDC on Base.
-
-## Quickstart
-
-```
-npx -y @caelaralabs/mcp init
-```
-
-Gets a free trial key for this installation (or, with `--email you@company.com`, for that address), saves it to `~/.caelaralabs/credentials.json`, adds the server to `~/.cursor/mcp.json` (existing entries are kept and a `.bak` copy is made), and checks that a suite answers with your key. For any other MCP client that reads an `mcpServers` JSON file, pass its path with `--config <path>`. Use `--dry-run` to preview, or set `CAELARA_API_KEY` to reuse a key you already have.
+- **What is sent:** only a SHA-256 hash of `caelara-install-v1|<hostname>|<username>|<home directory>`. The raw hostname, username and path never leave your machine. The same installation always gets the same trial back; a different user, home directory or CI runner gets its own.
+- **Where it is kept:** `~/.caelaralabs/credentials.json`, readable by you only (mode 0600 on macOS and Linux; on Windows the file sits in your user profile). It is never written into a project folder or into your MCP client config, and it is only ever printed masked.
+- **Order of precedence:** `CAELARA_API_KEY` in the environment, then the saved credentials, then a trial key, then no key.
+- **Opt out:** set `CAELARA_NO_AUTO_TRIAL=1`. Nothing is requested during the MCP handshake.
 
 ## M2M agent loop
 
 ```
-npx -y @caelaralabs/mcp m2m              # quickstart: discovery URL, key header, refuel headers
+npx -y @caelaralabs/mcp m2m              # quickstart: discovery URL, key header, trial headers
 npx -y @caelaralabs/mcp m2m --dry-run    # run the reference agent loop on local fixture answers, no network
 npx -y @caelaralabs/mcp m2m --live       # run it against https://edge.caelaralabs.com (or pass a host)
 ```
 
 A program that calls the Open Edge Network on its own repeats one loop. It reads the discovery file
-(https://edge.caelaralabs.com/.well-known/open-edge.json) and uses `CAELARA_KEY` or `CAELARA_API_KEY`, or else mints one free
+(https://edge.caelaralabs.com/.well-known/open-edge.json) and uses `CAELARA_KEY` or `CAELARA_API_KEY`, or else sets up one
 trial key and keeps it in memory. It sends the key as `X-Caelara-Key` and negotiates a route (`POST /v1/route/negotiate`). It
 screens the planned step with Caelara Shield (`POST /v1/shield/inspect`) and stops on a `block`. If the step is allowed, it
 runs it, then verifies the signed receipt with `POST /v1/execution/verify` and offline with Ed25519 against
-`/.well-known/jwks.json`. When a trial key runs low, answers carry `X-Caelara-Trial-Remaining` and `X-Caelara-Refuel-Url`, and
-the loop prints the refuel link. When a call needs payment, it prints the x402 terms (network, asset, price) with no address.
-The key is never printed. Add `--save <file>` to keep a minted trial key in a file with mode 0600. Heuristic screening — will
-miss attacks.
+`/.well-known/jwks.json`. The key is never printed. Add `--save <file>` to keep a trial key in a file with mode 0600.
+Heuristic screening will miss attacks.
