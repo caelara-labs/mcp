@@ -1,5 +1,7 @@
 # @caelaralabs/mcp
 
+[![caelara-labs/mcp MCP server](https://glama.ai/mcp/servers/caelara-labs/mcp/badges/score.svg)](https://glama.ai/mcp/servers/caelara-labs/mcp)
+
 One MCP server for all ten Caelara Labs API suites: tools for web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media. Powered by Caelara Labs (https://caelaralabs.com).
 
 ```
