@@ -7,10 +7,10 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
-import { buildTools, callTool, printConfig, refresh, selectSuites, snapshotTools, withNetworkTools, type RegisteredTool } from './registry.js'
+import { buildTools, findTool, callTool, printConfig, refresh, selectSuites, snapshotTools, withNetworkTools, type RegisteredTool } from './registry.js'
 import { createKeyResolver, REFILL } from './fuel.js'
 
-const VERSION = '1.3.3'
+const VERSION = '1.3.4'
 
 const HELP = `caelara-mcp: one MCP server (stdio) for the ten Caelara Labs API suites. Powered by Caelara Labs.
 
@@ -76,7 +76,7 @@ async function main() {
   const keys = createKeyResolver({ env: process.env, envName: 'CAELARA_API_KEY', log: (s) => { process.stderr.write(s + '\n') } })
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
-    const t = tools.find((x) => x.name === req.params.name)
+    const t = findTool(tools, req.params.name)
     if (!t) return { content: [{ type: 'text', text: JSON.stringify({ error: 'unknown_tool', name: req.params.name }) }], isError: true }
     const key = await keys.get()
     const env = key ? { ...process.env, CAELARA_API_KEY: key } : process.env

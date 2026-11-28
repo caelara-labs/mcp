@@ -68,12 +68,37 @@ export function describe(s: SuiteId, t: UpstreamTool, tel: Telemetry | undefined
   return `[${SUITE_NAMES[s]}] ${t.description}${latency} Calls ${host(s)}.`
 }
 
+// Every suite's live tools/list also carries the same network primitives (guard__*, hitl__*, genome__*, ...). A tool that
+// more than one loaded suite lists is registered once: under api when api lists it, else under the first loaded suite
+// that does. The ones NETWORK_TOOLS already expose under their own name (shield__inspect, guard__spend_check) are left out.
+// Suite-specific tools are unchanged. findTool() still resolves an older per-suite name of a shared tool.
+export const CANONICAL_SUITE: SuiteId = 'api'
 export function buildTools(suites: SuiteId[], tools: Partial<Record<SuiteId, UpstreamTool[]>>, telemetry: Partial<Record<SuiteId, Telemetry>> = {}): RegisteredTool[] {
-  return suites.flatMap((s) => (tools[s] ?? []).map((t) => ({
+  const listedBy = new Map<string, SuiteId[]>()
+  for (const s of suites) for (const t of tools[s] ?? []) listedBy.set(t.name, [...(listedBy.get(t.name) ?? []), s])
+  const covered = new Set(NETWORK_TOOLS.map((n) => n.upstreamName))
+  const keep = (s: SuiteId, name: string) => {
+    if (covered.has(name)) return false
+    const by = listedBy.get(name) ?? [s]
+    if (by.length < 2) return true
+    return s === (by.includes(CANONICAL_SUITE) ? CANONICAL_SUITE : by[0])
+  }
+  return suites.flatMap((s) => (tools[s] ?? []).filter((t) => keep(s, t.name)).map((t) => ({
     name: toolNameFor(s, t.name), suite: s, upstreamName: t.name,
     description: describe(s, t, telemetry[s]),
     inputSchema: t.inputSchema && typeof t.inputSchema === 'object' ? t.inputSchema : { type: 'object', properties: {} },
   })))
+}
+
+// Tool lookup for tools/call: the exact name, or an older per-suite name of a shared network tool (caelara_geo_guard__eval)
+// resolved to the one registered copy (caelara_api_guard__eval), or a suite-prefixed name of a NETWORK_TOOLS upstream.
+export function findTool(tools: RegisteredTool[], name: string): RegisteredTool | undefined {
+  const exact = tools.find((t) => t.name === name)
+  if (exact) return exact
+  const m = /^caelara_([a-z]+)_(.+)$/.exec(name)
+  if (!m || !(ALL_SUITES as readonly string[]).includes(m[1])) return undefined
+  // after deduplication each upstream tool is registered once, so its upstream name finds that one copy
+  return tools.find((t) => t.upstreamName === m[2])
 }
 
 // Network tools listed under their own name next to the suite tools, whatever suites are loaded. Each is served by a suite

@@ -258,3 +258,33 @@ test('1.3.1: shield_inspect is listed at startup (offline) and calls shield__ins
   assert.equal(seen[0].url, 'https://agent.caelaralabs.com/mcp')
   assert.deepEqual([seen[0].body.params.name, seen[0].body.params.arguments], ['shield__inspect', { url: 'https://example.com/' }])
 })
+
+test('1.3.4: a network tool listed by several suites is registered once (under api), old per-suite names still resolve', () => {
+  const own = (s, n) => ({ name: n, description: `${s} ${n}`, inputSchema: { type: 'object', properties: {} } })
+  const shared = ['guard__eval', 'hitl__escalate', 'shield__inspect', 'guard__spend_check'].map((n) => own('net', n))
+  const live = {
+    api: [own('api', 'company_intel_composite'), ...shared],
+    geo: [own('geo', 'timezone_converter'), ...shared],
+    crypto: [own('crypto', 'crypto__multi_regime'), ...shared],
+  }
+  const tools = R.withNetworkTools(R.buildTools(['api', 'geo', 'crypto'], live))
+  const names = tools.map((t) => t.name)
+  assert.equal(new Set(names).size, names.length, 'no duplicate names')
+  assert.deepEqual(names.filter((n) => /guard__eval|hitl__escalate/.test(n)), ['caelara_api_guard__eval', 'caelara_api_hitl__escalate'], 'shared tools once, under api')
+  for (const n of ['caelara_api_company_intel_composite', 'caelara_geo_timezone_converter', 'caelara_crypto_multi_regime', 'shield_inspect', 'shield_check_expenditure']) assert.ok(names.includes(n), n)
+  assert.ok(!names.some((n) => /shield__inspect|guard__spend_check/.test(n)), 'the network tools cover those two under their own names')
+  assert.equal(tools.length, 3 + 2 + 2, 'three suite tools, two shared once, two network tools')
+  // without api loaded, the first loaded suite that lists it holds the one copy
+  const noApi = R.buildTools(['geo', 'crypto'], live).map((t) => t.name)
+  assert.deepEqual(noApi.filter((n) => /guard__eval/.test(n)), ['caelara_geo_guard__eval'])
+  // one suite alone: nothing to deduplicate, its tools stay as they are
+  assert.ok(R.buildTools(['geo'], live).some((t) => t.name === 'caelara_geo_guard__eval'))
+  // tools/call keeps accepting the older per-suite names
+  assert.equal(R.findTool(tools, 'caelara_geo_guard__eval').name, 'caelara_api_guard__eval')
+  assert.equal(R.findTool(tools, 'caelara_crypto_hitl__escalate').upstreamName, 'hitl__escalate')
+  assert.equal(R.findTool(tools, 'caelara_agent_shield__inspect').name, 'shield_inspect')
+  assert.equal(R.findTool(tools, 'caelara_seo_guard__spend_check').name, 'shield_check_expenditure')
+  assert.equal(R.findTool(tools, 'caelara_geo_timezone_converter').name, 'caelara_geo_timezone_converter', 'exact names first')
+  assert.equal(R.findTool(tools, 'caelara_geo_no_such_tool'), undefined)
+  assert.equal(R.findTool(tools, 'caelara_nosuite_guard__eval'), undefined)
+})
