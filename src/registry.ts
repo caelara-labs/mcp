@@ -102,6 +102,19 @@ export const NETWORK_TOOLS: RegisteredTool[] = [
       required: ['amount', 'currency', 'initiator', 'rules'],
     },
   },
+  {
+    name: 'shield_inspect', suite: 'agent', upstreamName: 'shield__inspect',
+    description: 'Caelara Shield pre-execution check, before a link is opened, text is sent or a file is run: one verdict (allow, warn or block) with reason codes for lookalike and deceptive addresses, injection and leaked-secret patterns, plus a signed receipt you can verify offline. Nothing is stored. Heuristic screening — will miss attacks. Calls https://agent.caelaralabs.com.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'An address about to be opened, up to 4096 characters' },
+        text: { type: 'string', description: 'Text about to be sent or pasted, up to 50,000 characters' },
+        file_sha256: { type: 'string', description: 'SHA-256 of a file about to be opened (64 hex)' },
+      },
+      required: [],
+    },
+  },
 ]
 export const withNetworkTools = (tools: RegisteredTool[]): RegisteredTool[] => [...tools, ...NETWORK_TOOLS.filter((n) => !tools.some((t) => t.name === n.name))]
 

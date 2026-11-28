@@ -102,7 +102,7 @@ test('stdio: initialize + tools/list enumerate all ten suites (offline snapshot)
   assert.equal(tools.length, 102)
   assert.ok(tools.some((t) => t.name === 'caelara_crypto_multi_regime') && tools.some((t) => t.name === 'caelara_crypto_sol_regime'), 'regime tools at startup over stdio')
   assert.deepEqual([...new Set(tools.map((t) => t.name.split('_')[1]))].sort(), [...R.ALL_SUITES].sort())
-  assert.deepEqual(replies[1].result.tools.filter((t) => !t.name.startsWith('caelara_')).map((t) => t.name), ['shield_check_expenditure'], 'plus the network pre-spend tool')
+  assert.deepEqual(replies[1].result.tools.filter((t) => !t.name.startsWith('caelara_')).map((t) => t.name), ['shield_check_expenditure', 'shield_inspect'], 'plus the network pre-spend and pre-execution tools')
 })
 
 test('stdio: --suites limits the tool list', async () => {
@@ -110,7 +110,7 @@ test('stdio: --suites limits the tool list', async () => {
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } } },
     { jsonrpc: '2.0', id: 2, method: 'tools/list' },
   ])
-  assert.equal(replies[1].result.tools.length, 31, '30 suite tools plus shield_check_expenditure')
+  assert.equal(replies[1].result.tools.length, 32, '30 suite tools plus shield_check_expenditure and shield_inspect')
 })
 
 test('CAELARA_CLEARANCE is opt-in: forwarded as X-Caelara-Clearance only when set to a valid clearance id', async () => {
@@ -238,4 +238,23 @@ test('shield_check_expenditure: listed once, never pays, and calls guard__spend_
   assert.equal(seen[0].url, 'https://api.caelaralabs.com/mcp')
   assert.deepEqual(JSON.parse(seen[0].init.body).params, { name: 'guard__spend_check', arguments: args })
   assert.equal(seen[0].init.headers['X-Caelara-Key'], 'ck_edge_dddddddddddd')
+})
+
+test('1.3.1: shield_inspect is listed at startup (offline) and calls shield__inspect on the agent suite /mcp', async () => {
+  const all = R.withNetworkTools(R.buildTools([...R.ALL_SUITES], R.snapshotTools()))
+  const t = all.find((x) => x.name === 'shield_inspect')
+  assert.ok(t, 'listed with every suite loaded')
+  assert.equal(all.filter((x) => x.name === 'shield_inspect').length, 1)
+  assert.ok(R.withNetworkTools(R.buildTools(['geo'], R.snapshotTools())).some((x) => x.name === 'shield_inspect'), 'listed whatever suites are loaded')
+  assert.deepEqual([t.suite, t.upstreamName], ['agent', 'shield__inspect'])
+  assert.deepEqual(Object.keys(t.inputSchema.properties), ['url', 'text', 'file_sha256'])
+  assert.match(t.description, /^Caelara Shield pre-execution check/)
+  assert.match(t.description, /Heuristic screening — will miss attacks\./)
+  assert.match(t.description, /Calls https:\/\/agent\.caelaralabs\.com\.$/)
+  const seen = []
+  const f = async (url, init) => { seen.push({ url, body: JSON.parse(init.body) }); return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: '{"verdict":"allow"}' }], isError: false } })) }
+  const r = await R.callTool(t, { url: 'https://example.com/' }, {}, f)
+  assert.equal(r.text, '{"verdict":"allow"}')
+  assert.equal(seen[0].url, 'https://agent.caelaralabs.com/mcp')
+  assert.deepEqual([seen[0].body.params.name, seen[0].body.params.arguments], ['shield__inspect', { url: 'https://example.com/' }])
 })

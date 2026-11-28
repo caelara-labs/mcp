@@ -134,7 +134,7 @@ Tool names are `caelara_<suite>_<tool>`. The server starts from a bundled tool l
 
 Full input schemas: `https://<suite>.caelaralabs.com/openapi.json`, or the suite's `/mcp` `tools/list`.
 
-**Network tool:** `shield_check_expenditure` is listed whatever suites you load. It checks a spend before your own payment service is called (limits, blocked categories, a merchant allow-list, an approval threshold and a screen of the merchant domain) and answers allow, escalate (with a one-tap approval) or block, with a hash-only signed clearance receipt. It never moves anything and refuses card numbers and wallet addresses. Heuristic screening — will miss attacks.
+**Network tools:** `shield_inspect` and `shield_check_expenditure` are listed whatever suites you load. `shield_inspect` screens a link, text or file fingerprint before it is opened, sent or run and answers allow, warn or block with reason codes and a signed receipt you can verify offline. `shield_check_expenditure` It checks a spend before your own payment service is called (limits, blocked categories, a merchant allow-list, an approval threshold and a screen of the merchant domain) and answers allow, escalate (with a one-tap approval) or block, with a hash-only signed clearance receipt. It never moves anything and refuses card numbers and wallet addresses. Heuristic screening — will miss attacks.
 
 ## Develop
 
