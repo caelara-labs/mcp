@@ -32,6 +32,18 @@ if (verdict !== 'allow') throw new Error(`blocked before execution: ${reasons.ma
 const receipt = res.headers.get('X-Caelara-Receipt') // Ed25519 JWS; verify offline against /.well-known/jwks.json
 ```
 
+**Any HTTP or OpenAPI runtime (no MCP client).** Load https://agent.caelaralabs.com/openapi.json and
+https://crypto.caelaralabs.com/openapi.json as tool definitions, or call the two checks directly from a worker or webhook loop:
+
+```python
+import os, requests   # tools: https://agent.caelaralabs.com/openapi.json and https://crypto.caelaralabs.com/openapi.json
+H = {'X-Caelara-Key': os.environ['CAELARA_KEY']}
+r = requests.post('https://agent.caelaralabs.com/v1/shield/inspect', headers=H, json={'url': url, 'text': text}, timeout=10)
+if r.json()['verdict'] != 'allow': raise SystemExit('blocked before execution')   # proof: r.headers['X-Caelara-Receipt']
+m = requests.get('https://crypto.caelaralabs.com/v1/crypto/multi-regime', headers=H, timeout=10).json()['assets'][asset]
+if m['halt']: skip_order()   # storm or unconfirmed price: no order
+```
+
 ## Quickstart (10 seconds)
 
 ```bash
