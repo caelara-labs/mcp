@@ -30,16 +30,16 @@ test('suite selection: flag beats env, default is all ten, duplicates collapse',
   assert.throws(() => R.selectSuites(['--suites=geo,moon'], {}), /Valid suites/)
 })
 
-test('snapshot: 100 tools, namespaced names within 64 characters, schemas present, no swap wording', () => {
+test('snapshot: 102 tools, namespaced names within 64 characters, schemas present, no swap wording', () => {
   const tools = R.buildTools([...R.ALL_SUITES], R.snapshotTools())
-  assert.equal(tools.length, 100)
+  assert.equal(tools.length, 102)
   for (const t of tools) {
     assert.match(t.name, /^caelara_(api|social|agent|compliance|ecom|seo|docs|crypto|geo|media)_[a-z0-9_]+$/)
     assert.ok(t.name.length <= 64)
     assert.equal(t.inputSchema.type, 'object')
     assert.ok(!/\bswaps?\b|\bdex\b/i.test(t.description), t.name)
   }
-  assert.equal(new Set(tools.map((t) => t.name)).size, 100)
+  assert.equal(new Set(tools.map((t) => t.name)).size, 102)
 })
 
 test('descriptions carry measured latency only when telemetry exists', () => {
@@ -99,7 +99,8 @@ test('stdio: initialize + tools/list enumerate all ten suites (offline snapshot)
   ])
   assert.equal(replies[0].result.serverInfo.name, 'caelara')
   const tools = replies[1].result.tools.filter((t) => t.name.startsWith('caelara_'))
-  assert.equal(tools.length, 100)
+  assert.equal(tools.length, 102)
+  assert.ok(tools.some((t) => t.name === 'caelara_crypto_multi_regime') && tools.some((t) => t.name === 'caelara_crypto_sol_regime'), 'regime tools at startup over stdio')
   assert.deepEqual([...new Set(tools.map((t) => t.name.split('_')[1]))].sort(), [...R.ALL_SUITES].sort())
   assert.deepEqual(replies[1].result.tools.filter((t) => !t.name.startsWith('caelara_')).map((t) => t.name), ['shield_check_expenditure'], 'plus the network pre-spend tool')
 })
@@ -186,11 +187,39 @@ test('--help prints usage and exits 0 without starting the server', () => {
   assert.match(r.stdout, /Usage:/); assert.match(r.stdout, /pass\/\?src=workbench/)
 })
 
-test('the 100 suite tool listings are unchanged by the network pre-spend tool (snapshot)', async () => {
+test('the 102 suite tool listings are unchanged by the network pre-spend tool (snapshot)', async () => {
   const { createHash } = await import('node:crypto')
   const tools = R.buildTools([...R.ALL_SUITES], R.snapshotTools())
-  assert.equal(createHash('sha256').update(JSON.stringify(tools)).digest('hex'), 'a19245343a1b8ec6b331f2811ac0ad570ebda02ad71345224bc6494b26671f5c')
-  assert.deepEqual(R.withNetworkTools(tools).slice(0, 100), tools)
+  // pinned to the 1.3.0 catalog (snapshot of 2026-11-28 with the two market regime tools); update with a deliberate refresh
+  assert.equal(createHash('sha256').update(JSON.stringify(tools)).digest('hex'), '46652b7fc912e1f1a0b3a4327b196034aae3fac707a5fa8a68a568f40662ef5b')
+  assert.deepEqual(R.withNetworkTools(tools).slice(0, 102), tools)
+})
+
+test('1.3.0: the market regime tools are in the built-in catalog at startup (no live refresh), named once and called by their upstream name', async () => {
+  const tools = R.buildTools(['crypto'], R.snapshotTools())
+  const multi = tools.find((t) => t.name === 'caelara_crypto_multi_regime')
+  const sol = tools.find((t) => t.name === 'caelara_crypto_sol_regime')
+  assert.ok(multi && sol, 'both listed offline')
+  assert.equal(tools.filter((t) => /crypto__/.test(t.name)).length, 0, 'the suite prefix is not doubled')
+  assert.deepEqual([multi.upstreamName, sol.upstreamName], ['crypto__multi_regime', 'crypto__sol_regime'])
+  for (const t of [multi, sol]) {
+    assert.match(t.description, /^\[On-Chain Intelligence\] Pre-execution market regime/)
+    assert.match(t.description, /Coinbase-only 60-minute Parkinson realized volatility/)
+    assert.match(t.description, /halt flag/)
+    assert.match(t.description, /Calls https:\/\/crypto\.caelaralabs\.com\./)
+  }
+  assert.match(multi.description, /BTC, ETH and SOL/)
+  assert.deepEqual(sol.inputSchema.properties.asset, { type: 'string', description: 'BTC, ETH or SOL (default SOL)' })
+  assert.deepEqual(sol.inputSchema.required ?? [], [])
+  // a call goes to the crypto suite /mcp under the upstream name
+  const seen = []
+  const f = async (url, init) => { seen.push({ url, body: JSON.parse(init.body) }); return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: '{}' }], isError: false } })) }
+  await R.callTool(sol, { asset: 'BTC' }, {}, f)
+  assert.equal(seen[0].url, 'https://crypto.caelaralabs.com/mcp')
+  assert.deepEqual([seen[0].body.params.name, seen[0].body.params.arguments], ['crypto__sol_regime', { asset: 'BTC' }])
+  // only a tool namespaced with its own suite loses the prefix
+  assert.equal(R.toolNameFor('media', 'guard__eval'), 'caelara_media_guard__eval')
+  assert.equal(R.toolNameFor('crypto', 'token_safety_composite'), 'caelara_crypto_token_safety_composite')
 })
 
 test('shield_check_expenditure: listed once, never pays, and calls guard__spend_check through the api host /mcp (mocked)', async () => {

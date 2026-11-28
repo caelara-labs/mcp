@@ -59,7 +59,9 @@ export function paymentRequired(terms: unknown, hasKey: boolean): string {
 function decodeTerms(header: string | null): unknown {
   try { return header ? JSON.parse(Buffer.from(header, 'base64').toString('utf8')) : null } catch { return null }
 }
-export const toolNameFor = (s: SuiteId, upstream: string) => `caelara_${s}_${upstream}`
+// A suite tool already namespaced with its own suite (crypto__multi_regime on crypto) is not prefixed twice:
+// caelara_crypto_multi_regime. Calls still go out under the upstream name.
+export const toolNameFor = (s: SuiteId, upstream: string) => `caelara_${s}_${upstream.startsWith(s + '__') ? upstream.slice(s.length + 2) : upstream}`
 
 export function describe(s: SuiteId, t: UpstreamTool, tel: Telemetry | undefined): string {
   const latency = tel && tel.p50Ms !== null ? ` Measured p50 ${Math.round(tel.p50Ms)} ms, p95 ${tel.p95Ms !== null ? Math.round(tel.p95Ms) : '?'} ms${tel.measuredAt ? ` (${tel.measuredAt.slice(0, 10)}, benchmarks.caelaralabs.com)` : ''}.` : ''
