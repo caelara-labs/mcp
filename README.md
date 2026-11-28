@@ -6,6 +6,32 @@
 
 One MCP server for the Caelara Labs edge: pre-execution screening, deterministic sandboxed execution, scoped sub-keys and offline-verifiable Ed25519 receipts, plus tools for web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media. Powered by Caelara Labs (https://caelaralabs.com) · Software that decides, never custody.
 
+## Pre-execution security · Intelligence · Verifiable execution
+
+Two checks to run before your code acts. Both answer to a Caelara key (`X-Caelara-Key`) or to a keyless x402 v2 payment
+(USDC on Base, `eip155:8453`).
+
+**Trading bot: pre-order circuit breaker.** One batched call for BTC, ETH and SOL: `halt`, the regime, Coinbase 60-minute
+Parkinson volatility and the 60 s fast-vs-slow venue lead-lag.
+
+```js
+const r = await (await fetch('https://crypto.caelaralabs.com/v1/crypto/multi-regime', { headers: { 'X-Caelara-Key': process.env.CAELARA_API_KEY } })).json()
+const m = r.assets.SOL // or BTC, ETH
+if (r.partial || m.halt) return skipOrder(`regime ${m.regime}`)   // storm, or the price is unconfirmed
+const edgeCents = minEdge + m.recommended_edge_addon_cents          // widen in elevated markets
+// context: m.parkinson_vol_1m_bps (null when Coinbase bars are unavailable), m.lead_lag_bps.lead_60s
+```
+
+**Agent `beforeToolCall`: pre-execution gate.** Screen the target and the input before a tool call or an external spend,
+and keep the signed receipt.
+
+```js
+const res = await fetch('https://agent.caelaralabs.com/v1/shield/inspect', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Caelara-Key': process.env.CAELARA_API_KEY }, body: JSON.stringify({ url: call.url, text: call.input }) })
+const { verdict, reasons } = await res.json()
+if (verdict !== 'allow') throw new Error(`blocked before execution: ${reasons.map((x) => x.code).join(', ')}`)
+const receipt = res.headers.get('X-Caelara-Receipt') // Ed25519 JWS; verify offline against /.well-known/jwks.json
+```
+
 ## Quickstart (10 seconds)
 
 ```bash
