@@ -13,15 +13,16 @@ const home = mkdtempSync(join(tmpdir(), 'mcp-m2m-'))
 const cli = (args, env = {}) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', timeout: 15000, env: { ...process.env, HOME: home, USERPROFILE: home, CAELARA_NO_AUTO_TRIAL: '1', CAELARA_KEY: '', CAELARA_API_KEY: '', ...env } })
 const FIXTURE_KEY = 'ck_trial_' + 'fixture0dryrun0key0never0printed'
 
-test('--help is the 1.2.1 text byte for byte, plus exactly one added m2m line', () => {
+test('--help is the 1.2.1 text byte for byte, plus exactly the added init --with-rules (1.3.2) and m2m lines', () => {
   const before = fixture('help-1.2.1.txt').split('\n')
   const now = cli(['--help'])
   assert.equal(now.status, 0)
   const after = now.stdout.split('\n')
   const added = after.filter((l) => !before.includes(l))
-  assert.equal(added.length, 1)
-  assert.match(added[0], /^ {2}npx -y @caelaralabs\/mcp m2m {17}M2M quickstart/)
-  assert.equal(after.filter((l) => l !== added[0]).join('\n'), before.join('\n'))
+  assert.equal(added.length, 2)
+  assert.match(added[0], /^ {2}npx -y @caelaralabs\/mcp init --with-rules {3}also write pre-execution rules to \.\/AGENTS\.md/)
+  assert.match(added[1], /^ {2}npx -y @caelaralabs\/mcp m2m {17}M2M quickstart/)
+  assert.equal(after.filter((l) => !added.includes(l)).join('\n'), before.join('\n'))
   assert.equal(cli(['-h']).stdout, now.stdout); assert.equal(cli(['help']).stdout, now.stdout)
 })
 

@@ -10,7 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 import { buildTools, callTool, printConfig, refresh, selectSuites, snapshotTools, withNetworkTools, type RegisteredTool } from './registry.js'
 import { createKeyResolver, REFILL } from './fuel.js'
 
-const VERSION = '1.3.1'
+const VERSION = '1.3.3'
 
 const HELP = `caelara-mcp: one MCP server (stdio) for the ten Caelara Labs API suites. Powered by Caelara Labs.
 
@@ -18,6 +18,7 @@ Usage:
   npx -y @caelaralabs/mcp                     start the stdio MCP server (for MCP clients)
   npx -y @caelaralabs/mcp init                free trial key, MCP client config and a connectivity check
                                               (options: --email <address>, --config <path>, --dry-run)
+  npx -y @caelaralabs/mcp init --with-rules   also write pre-execution rules to ./AGENTS.md (or --rules-dir <path>)
   npx -y @caelaralabs/mcp m2m                 M2M quickstart; m2m --dry-run or m2m --live [host] runs the agent loop
   npx -y @caelaralabs/mcp --print-config      print a ready-to-paste mcpServers entry
   npx -y @caelaralabs/mcp --suites=geo,seo    load only some suites (also CAELARA_SUITES)

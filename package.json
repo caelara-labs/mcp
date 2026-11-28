@@ -1,6 +1,6 @@
 {
   "name": "@caelaralabs/mcp",
-  "version": "1.3.1",
+  "version": "1.3.3",
   "mcpName": "com.caelaralabs/mcp",
   "description": "One MCP server for the ten Caelara Labs API suites, powered by Caelara Labs: web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence with pre-execution market regime feeds, locale and media tools, each screened before it runs and answered with a verifiable receipt.",
   "type": "module",

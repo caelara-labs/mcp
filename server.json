@@ -3,14 +3,14 @@
   "name": "com.caelaralabs/mcp",
   "title": "Caelara Labs MCP",
   "description": "Pre-execution security · Intelligence · Verifiable execution: Caelara Labs tools for agents and bots",
-  "version": "1.3.1",
+  "version": "1.3.3",
   "websiteUrl": "https://edge.caelaralabs.com",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@caelaralabs/mcp",
-      "version": "1.3.1",
+      "version": "1.3.3",
       "transport": {
         "type": "stdio"
       },

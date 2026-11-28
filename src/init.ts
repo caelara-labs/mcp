@@ -1,4 +1,5 @@
-// npx @caelaralabs/mcp init [--email you@company.com] [--config <path>] [--dry-run] [--no-verify]
+// npx @caelaralabs/mcp init [--email you@company.com] [--config <path>] [--dry-run] [--no-verify] [--with-rules [--rules-dir <path>]]
+// --with-rules also writes the Caelara Labs pre-execution rules into AGENTS.md in the project directory (RULES below).
 // First-Call Fuel: gets a free ck_trial_ key (50 calls, 7 days, no card) for this installation, or with --email for that
 // address, and stores it in ~/.caelaralabs/credentials.json (0600). Then writes the MCP server entry into an MCP client config
 // file (default ~/.cursor/mcp.json, or any mcpServers JSON file with --config) and checks that a suite answers with that key.
@@ -19,26 +20,31 @@ export interface InitIO {
   err?: (s: string) => void
   env?: Record<string, string | undefined>
   fetch?: typeof fetch
-  paths?: { home?: string }
+  paths?: { home?: string; cwd?: string }
   identity?: Identity
 }
-export interface InitOptions { config: string | null; dryRun: boolean; verify: boolean; email: string | null; error?: string }
+export interface InitOptions { config: string | null; dryRun: boolean; verify: boolean; email: string | null; withRules: boolean; rulesDir: string | null; error?: string }
 
 export const defaultConfigPath = ({ home = homedir() }: { home?: string } = {}): string => join(home, '.cursor', 'mcp.json')
 
 export function parseArgs(argv: string[]): InitOptions {
-  const o: InitOptions = { config: null, dryRun: false, verify: true, email: null }
+  const o: InitOptions = { config: null, dryRun: false, verify: true, email: null, withRules: false, rulesDir: null }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dry-run') o.dryRun = true
     else if (a === '--no-verify') o.verify = false
     else if (a === '--email') o.email = argv[++i] ?? null
     else if (a.startsWith('--email=')) o.email = a.slice(8)
+    else if (a === '--with-rules') o.withRules = true
+    else if (a === '--rules-dir') o.rulesDir = argv[++i] ?? ''
+    else if (a.startsWith('--rules-dir=')) o.rulesDir = a.slice(12)
     else if (a === '--config') o.config = argv[++i] ?? ''
     else if (a.startsWith('--config=')) o.config = a.slice(9)
     else return { ...o, error: `unknown option ${a}` }
   }
   if (o.config !== null && !o.config) return { ...o, error: '--config needs a file path' }
+  if (o.rulesDir !== null && !o.rulesDir) return { ...o, error: '--rules-dir needs a directory' }
+  if (o.rulesDir !== null && !o.withRules) return { ...o, error: '--rules-dir only applies with --with-rules' }
   return o
 }
 
@@ -49,6 +55,45 @@ export function mergeConfig(existing: unknown): Record<string, unknown> {
   servers[SERVER_NAME] = { command: 'npx', args: ['-y', '@caelaralabs/mcp'] }
   cfg.mcpServers = servers
   return cfg
+}
+
+// --with-rules: the pre-execution rules for any coding assistant working in the project, as one delimited section of
+// AGENTS.md. A new file holds only the section; an existing file is copied to AGENTS.md.bak and keeps its own text, with
+// the section appended once and replaced in place on a later run.
+export const RULES_START = '<!-- caelara-labs:pre-execution-rules:start -->'
+export const RULES_END = '<!-- caelara-labs:pre-execution-rules:end -->'
+export const RULES = [
+  RULES_START,
+  '## Pre-execution rules (Caelara Labs)',
+  '',
+  'Pre-execution security · Intelligence · Verifiable execution. These rules apply to every agent, app, bot or automation',
+  'created or changed in this repository. Written by `npx -y @caelaralabs/mcp init --with-rules`; edit them freely, and run',
+  'the command again to refresh this section.',
+  '',
+  '1. Screen before acting. Before code opens an external URL, acts on untrusted input (user messages, web pages, tool',
+  '   output, uploaded files) or spends money, call `POST https://agent.caelaralabs.com/v1/shield/inspect` with a JSON body',
+  '   of `url`, `text` and/or `file_sha256`. Continue only on `"verdict": "allow"`; on `warn` or `block`, stop and surface',
+  '   the `reasons` codes to a person.',
+  '2. Keep the proof. Store the `X-Caelara-Receipt` header of that answer with the record of the action. It is an Ed25519',
+  '   signature that verifies offline against https://agent.caelaralabs.com/.well-known/jwks.json.',
+  '3. Check the market before an automated order. Call `GET https://crypto.caelaralabs.com/v1/crypto/multi-regime` first.',
+  "   Place no order when the answer is `partial` or the asset's `halt` is true, and add the asset's",
+  '   `recommended_edge_addon_cents` to the minimum edge the strategy requires.',
+  '4. Keys stay out of code. Send the key as the `X-Caelara-Key` header, read from the `CAELARA_API_KEY` environment',
+  '   variable; never commit it, log it or put it in a prompt. Without a key both calls answer HTTP 402 with x402 v2 terms',
+  '   in the `PAYMENT-REQUIRED` header, and `npx -y @caelaralabs/mcp init` sets up a trial key.',
+  '5. Fail closed. If a check cannot be completed (timeout, error), treat it as not allowed.',
+  '',
+  'Screening is heuristic: it lowers risk and does not remove it. Keep your own input validation and least-privilege access.',
+  RULES_END,
+  '',
+].join('\n')
+
+export function mergeRules(existing: string | null): string {
+  if (existing === null || existing.trim() === '') return RULES
+  const a = existing.indexOf(RULES_START), b = existing.indexOf(RULES_END)
+  if (a !== -1 && b > a) return existing.slice(0, a) + RULES.trimEnd() + existing.slice(b + RULES_END.length)
+  return existing.replace(/\s*$/, '\n\n') + RULES
 }
 
 export async function runInit(argv: string[] = [], io: InitIO = {}): Promise<number> {
@@ -111,6 +156,26 @@ export async function runInit(argv: string[] = [], io: InitIO = {}): Promise<num
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 })
     out(`Wrote ${file} (server "${SERVER_NAME}").`)
+  }
+
+  if (o.withRules) {
+    const dir = resolve(o.rulesDir ?? io.paths?.cwd ?? process.cwd())
+    const rulesFile = join(dir, 'AGENTS.md')
+    const had = existsSync(rulesFile)
+    const before = had ? readFileSync(rulesFile, 'utf8') : null
+    const next = mergeRules(before)
+    const updating = had && (before as string).includes(RULES_START)
+    if (o.dryRun) {
+      const how = !had ? 'create' : updating ? 'update the Caelara Labs section of' : 'append the Caelara Labs section to'
+      out(`[dry run] would ${how} ${rulesFile}${had && before !== next ? ` (keeping a copy in ${rulesFile}.bak)` : ''}`)
+    } else if (before === next) {
+      out(`${rulesFile} already has the current pre-execution rules.`)
+    } else {
+      if (had) copyFileSync(rulesFile, `${rulesFile}.bak`)
+      mkdirSync(dir, { recursive: true })
+      writeFileSync(rulesFile, next)
+      out(!had ? `Wrote the pre-execution rules to ${rulesFile}.` : `${updating ? 'Updated' : 'Appended'} the pre-execution rules in ${rulesFile} (previous copy: ${rulesFile}.bak).`)
+    }
   }
 
   if (o.verify && key) {

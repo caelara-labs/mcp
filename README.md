@@ -187,3 +187,11 @@ screens the planned step with Caelara Shield (`POST /v1/shield/inspect`) and sto
 runs it, then verifies the signed receipt with `POST /v1/execution/verify` and offline with Ed25519 against
 `/.well-known/jwks.json`. The key is never printed. Add `--save <file>` to keep a trial key in a file with mode 0600.
 Heuristic screening will miss attacks.
+
+To have every coding assistant in a project follow the same pre-execution rules, add `--with-rules`:
+
+```bash
+npx -y @caelaralabs/mcp init --with-rules
+```
+
+It writes an `AGENTS.md` in the current directory (or `--rules-dir <path>`) that tells assistants building agents, apps or bots there to screen external URLs, untrusted input and spend actions with Caelara Shield (`POST https://agent.caelaralabs.com/v1/shield/inspect`, keeping the offline-verifiable `X-Caelara-Receipt`), and to check `GET https://crypto.caelaralabs.com/v1/crypto/multi-regime` (`halt`, `recommended_edge_addon_cents`) before automated orders. An existing `AGENTS.md` is kept: it is copied to `AGENTS.md.bak` and the rules are added as one delimited section, refreshed in place on later runs. `--dry-run --with-rules` shows what would change.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { mask, mergeConfig, parseArgs, runInit, defaultConfigPath, SERVER_NAME, KEY_ENV } from '../dist/init.js'
+import { mask, mergeConfig, parseArgs, runInit, defaultConfigPath, SERVER_NAME, KEY_ENV, RULES, RULES_START, RULES_END, mergeRules } from '../dist/init.js'
 import { credentialsPath, createKeyResolver, installId, readCredentials } from '../dist/fuel.js'
 
 // Fixture only, built at runtime so no key-shaped literal ships in the source (mirror scan).
@@ -37,7 +37,7 @@ const posix = process.platform !== 'win32'
 test('argument parsing rejects unknown options, a config flag without a path and a bad email', async () => {
   assert.match(parseArgs(['--bogus']).error, /unknown option/)
   assert.match(parseArgs(['--config']).error, /--config needs/)
-  assert.deepEqual(parseArgs(['--email=a@b.co', '--dry-run']), { config: null, dryRun: true, verify: true, email: 'a@b.co' })
+  assert.deepEqual(parseArgs(['--email=a@b.co', '--dry-run']), { config: null, dryRun: true, verify: true, email: 'a@b.co', withRules: false, rulesDir: null })
   assert.equal(await runInit(['--email', 'nope'], harness(fakeServer().fetchImpl).io), 2)
 })
 
@@ -151,4 +151,74 @@ test('a dry run never contacts the trial service', async () => {
   const code = await runInit(['--dry-run', '--no-verify', '--config', join(home, 'c.json')], { fetch: async () => { calls++; return new Response('{}', { status: 500 }) }, env: {}, paths: { home }, out: (l) => lines.push(l), err: (l) => lines.push(l) })
   assert.equal(calls, 0, 'no network call in a dry run'); assert.equal(code, 0)
   assert.ok(lines.some((l) => /\[dry run\] would request a free trial key/.test(l)))
+})
+
+// ---------------------------------------------------------------- 1.3.2: init --with-rules (AGENTS.md pre-execution rules)
+const VENDORS = new RegExp(['cla' + 'ude', 'anthro' + 'pic', 'open' + 'ai', 'gemini', 'copilot', 'cursor'].join('|'), 'i')
+const withProject = (s) => { const h = harness(s.fetchImpl); const cwd = mkdtempSync(join(tmpdir(), 'proj-')); h.io.paths.cwd = cwd; return { ...h, cwd } }
+
+test('init --with-rules writes AGENTS.md with the pre-execution rules: Shield inspect and its receipt, the regime check before orders', async () => {
+  const s = fakeServer()
+  const h = withProject(s)
+  assert.equal(await runInit(['--with-rules'], h.io), 0)
+  const file = join(h.cwd, 'AGENTS.md')
+  const t = readFileSync(file, 'utf8')
+  assert.equal(t, RULES, 'a new file holds exactly the section')
+  assert.ok(t.startsWith(RULES_START) && t.trimEnd().endsWith(RULES_END))
+  for (const must of ['Pre-execution security · Intelligence · Verifiable execution', 'POST https://agent.caelaralabs.com/v1/shield/inspect', 'X-Caelara-Receipt', 'https://agent.caelaralabs.com/.well-known/jwks.json', 'GET https://crypto.caelaralabs.com/v1/crypto/multi-regime', '`halt`', '`recommended_edge_addon_cents`', 'CAELARA_API_KEY', 'Fail closed']) assert.ok(t.includes(must), must)
+  assert.doesNotMatch(t, VENDORS, 'no vendor names')
+  const BANNED = new RegExp(['\\b\\d+\\s+(endpoints?|apis?|suites?)\\b', 'rou' + 'ted apis?', '\\bwe' + 'b3\\b', 'tok' + 'en swap', '\\bd' + 'ex\\b', 'gener' + 'ated by'].join('|'), 'i')
+  assert.doesNotMatch(t, BANNED, 'no counts, old names, web framing or attribution')
+  assert.doesNotMatch(t, /ck_(trial|edge|pass|live)_[a-z0-9]{8,}/i, 'no key in the rules')
+  assert.ok(!existsSync(file + '.bak'), 'nothing to back up')
+  assert.ok(h.lines.some((l) => l === `Wrote the pre-execution rules to ${file}.`))
+  // the client config is still written as before
+  assert.ok(existsSync(defaultConfigPath({ home: h.home })))
+})
+
+test('init --with-rules keeps an existing AGENTS.md (copy in .bak, section appended once, refreshed in place on a re-run)', async () => {
+  const s = fakeServer()
+  const h = withProject(s)
+  const file = join(h.cwd, 'AGENTS.md')
+  const own = '# Project rules\n\nUse tabs. Run the tests before every commit.\n'
+  writeFileSync(file, own)
+  assert.equal(await runInit(['--with-rules'], h.io), 0)
+  const t = readFileSync(file, 'utf8')
+  assert.ok(t.startsWith(own.trimEnd() + '\n\n' + RULES_START), 'own text first, the section after it')
+  assert.equal(readFileSync(file + '.bak', 'utf8'), own)
+  assert.ok(h.lines.some((l) => l.startsWith('Appended the pre-execution rules in')))
+  // a second run: no duplicate section
+  assert.equal(await runInit(['--with-rules'], h.io), 0)
+  assert.equal(readFileSync(file, 'utf8'), t)
+  assert.equal(t.split(RULES_START).length - 1, 1)
+  assert.ok(h.lines.some((l) => l.endsWith('already has the current pre-execution rules.')))
+  // an edited (older) section is replaced in place; text after it is kept
+  writeFileSync(file, own + '\n' + RULES_START + '\nold rules\n' + RULES_END + '\n\n## Notes\nkeep me\n')
+  assert.equal(await runInit(['--with-rules'], h.io), 0)
+  const u = readFileSync(file, 'utf8')
+  assert.equal(u.split(RULES_START).length - 1, 1)
+  assert.ok(!u.includes('old rules') && u.includes('## Notes\nkeep me'))
+  assert.ok(h.lines.some((l) => l.startsWith('Updated the pre-execution rules in')))
+  assert.equal(mergeRules(u), u, 'idempotent')
+})
+
+test('init --dry-run --with-rules writes nothing and says what it would do; --rules-dir picks the project', async () => {
+  const s = fakeServer()
+  const h = withProject(s)
+  assert.equal(await runInit(['--dry-run', '--with-rules'], h.io), 0)
+  assert.ok(!existsSync(join(h.cwd, 'AGENTS.md')))
+  assert.ok(h.lines.includes(`[dry run] would create ${join(h.cwd, 'AGENTS.md')}`))
+  writeFileSync(join(h.cwd, 'AGENTS.md'), '# mine\n')
+  assert.equal(await runInit(['--dry-run', '--with-rules'], h.io), 0)
+  assert.equal(readFileSync(join(h.cwd, 'AGENTS.md'), 'utf8'), '# mine\n', 'untouched')
+  assert.ok(h.lines.includes(`[dry run] would append the Caelara Labs section to ${join(h.cwd, 'AGENTS.md')} (keeping a copy in ${join(h.cwd, 'AGENTS.md')}.bak)`))
+  // --rules-dir
+  const other = mkdtempSync(join(tmpdir(), 'other-'))
+  assert.equal(await runInit(['--with-rules', '--rules-dir', other], h.io), 0)
+  assert.equal(readFileSync(join(other, 'AGENTS.md'), 'utf8'), RULES)
+  // argument errors
+  assert.equal(parseArgs(['--rules-dir', other]).error, '--rules-dir only applies with --with-rules')
+  assert.equal(parseArgs(['--with-rules', '--rules-dir']).error, '--rules-dir needs a directory')
+  assert.equal(parseArgs(['--with-rules']).withRules, true)
+  assert.equal(parseArgs([]).withRules, false, 'off by default: plain init is unchanged')
 })
