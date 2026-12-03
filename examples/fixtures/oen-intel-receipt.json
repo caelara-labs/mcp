@@ -1,0 +1,36 @@
+{
+  "note": "A real GET /v1/oen/intel?target=example.com answer captured 2026-12-03 from https://api.caelaralabs.com. Hashes, digests and the signed receipt only; no key.",
+  "request": "GET https://api.caelaralabs.com/v1/oen/intel?target=example.com",
+  "status": 200,
+  "headers": {
+    "X-OEN-Receipt-Format": "oen-receipt/1",
+    "X-OEN-Receipt-Hash": "cdf50cc5ad46081b6457c89de587bd5b128b672d887d3bd050b3480d0bc3415c",
+    "X-OEN-Merkle-Root": "c573ed5c06ef37e6b27819d986f19ca7c4cca5ea00e0d3e82bb7d2638b6baa9e",
+    "X-Prev-Receipt-Hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "X-OEN-Timestamp": "2026-12-03T14:16:06Z",
+    "X-OEN-Mutated": "false"
+  },
+  "partial": true,
+  "failures": [
+    "ct"
+  ],
+  "consensus": {
+    "vantages": 6,
+    "answered": 6,
+    "split_horizon": false,
+    "cloaking": "none"
+  },
+  "trust_score": 88,
+  "chain": {
+    "leaves": [
+      "oen.v=1",
+      "target=0f115db062b7c0dd030b16878c99dea5c354b49dc37b38eb8846179c7783e9d7",
+      "prev=0000000000000000000000000000000000000000000000000000000000000000",
+      "observation=cdf50cc5ad46081b6457c89de587bd5b128b672d887d3bd050b3480d0bc3415c",
+      "ts=2026-12-03T14:16:06Z"
+    ],
+    "merkle_root": "c573ed5c06ef37e6b27819d986f19ca7c4cca5ea00e0d3e82bb7d2638b6baa9e",
+    "prev_receipt_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "receipt": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6Im9lbi1lNTA3YjBmNWFlZjM4MWI5In0.eyJpc3MiOiJodHRwczovL29wZW4tZWRnZS1uZXR3b3JrLnBhZ2VzLmRldiIsImtpbmQiOiJvZW5faW50ZWwiLCJzdWIiOiJjNTczZWQ1YzA2ZWYzN2U2YjI3ODE5ZDk4NmYxOWNhN2M0Y2NhNWVhMDBlMGQzZTgyYmI3ZDI2MzhiNmJhYTllIiwicmVjZWlwdF9mb3JtYXQiOiJvZW4tcmVjZWlwdC8xIiwicG9saWN5X3Byb2ZpbGUiOlsiaGFzaF9vbmx5Il0sImlhdCI6MTc5NjMwNzM2NiwianRpIjoiZDc5ZDU1NDQ1ZjVjNDI5MmNhZmFkZGJlZjJlN2FlZjkiLCJ0YXJnZXRfc2hhMjU2IjoiMGYxMTVkYjA2MmI3YzBkZDAzMGIxNjg3OGM5OWRlYTVjMzU0YjQ5ZGMzN2IzOGViODg0NjE3OWM3NzgzZTlkNyIsIm9ic2VydmF0aW9uX3NoYTI1NiI6ImNkZjUwY2M1YWQ0NjA4MWI2NDU3Yzg5ZGU1ODdiZDViMTI4YjY3MmQ4ODdkM2JkMDUwYjM0ODBkMGJjMzQxNWMiLCJwcmV2X3JlY2VpcHRfaGFzaCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXJrbGVfcm9vdCI6ImM1NzNlZDVjMDZlZjM3ZTZiMjc4MTlkOTg2ZjE5Y2E3YzRjY2E1ZWEwMGUwZDNlODJiYjdkMjYzOGI2YmFhOWUiLCJjaGFpbl9sZW5ndGgiOjAsImFkdmFuY2VkIjpmYWxzZSwibXV0YXRlZCI6ZmFsc2UsImNoYW5nZWRfZmllbGRzIjpbXSwidHJ1c3Rfc2NvcmUiOjg4LCJzcGxpdF9ob3Jpem9uIjpmYWxzZSwiY2xvYWtpbmciOiJub25lIiwiY29uc2Vuc3VzX3NoYTI1NiI6IjY4MTVkYzVkOGU5MTI0ZTQ3ZWRhNWI2ZmQ2NzljNDJmMWQwZGVmODNlYjFlNzkzOTYzMGY1NjY4ZGQxYmVlMmMiLCJjbHVzdGVyX2lkIjoiYTgyNWMzMjQ1ZDZjNmQyOThiZjA1MjQxZTEyZmJmYzA2NjkwNDE0OWU1ZTBhNTJkNDFkM2RiMjlkZThhMWYxMiIsInZhbnRhZ2VzIjo2LCJhbnN3ZXJlZCI6NiwicGFydGlhbCI6dHJ1ZX0.y2uHpWhggVduL899CRvws8QDcjC4Tr2WZsJ-16ZWgxQnelIoRnx74hJBDx0v3oypXdCdram9kldbZlz1UQkHDw"
+}

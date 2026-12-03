@@ -74,3 +74,18 @@ test('key resolution prefers CAELARA_API_KEY and masks keys', () => {
   assert.equal(resolveKey({}, 'D:/nonexistent-home'), null)
   assert.ok(!mask(PARENT).includes('p'.repeat(10)))
 })
+
+test('osint oracle example: the bundled real receipt verifies offline, its Merkle root recomputes, tampering is caught', async () => {
+  const { checkIntel, merkleRoot, sampleIntel, run } = await import('../examples/osint-oracle-and-screen.mjs')
+  const s = sampleIntel()
+  const r = checkIntel(s, pinnedKeys())
+  assert.deepEqual([r.signature, r.root_recomputed, r.receipt_names_root, r.receipt_names_observation, r.receipt_names_prev], [true, true, true, true, true])
+  assert.equal(r.claims.kind, 'oen_intel')
+  assert.equal(merkleRoot(s.chain.leaves), s.headers['X-OEN-Merkle-Root'])
+  assert.equal(checkIntel({ ...s, receipt: tamper(s.receipt) }, pinnedKeys()).signature, false)
+  assert.equal(checkIntel({ ...s, chain: { leaves: [...s.chain.leaves.slice(0, 4), 'ts=2026-12-03T14:16:07Z'] } }, pinnedKeys()).root_recomputed, false, 'one changed leaf changes the root')
+  assert.ok(!/ck_[a-z]+_[A-Za-z0-9]/.test(JSON.stringify(s)), 'no key in the fixture')
+  const offline = await run(undefined, { key: null })
+  assert.equal(offline.mode, 'offline')
+  assert.equal(offline.signature, true)
+})
