@@ -10,7 +10,7 @@ import type { WalletTools } from './wallet-tools.js'
 
 export const PERSONAS = ['security', 'onchain', 'web-intel', 'compute'] as const
 export type Persona = (typeof PERSONAS)[number]
-export const VERSION = '1.3.0'
+export const VERSION = '1.3.1'
 
 export const PRICING_NOTE =
   ' Pricing: 3 free live calls per network, then pay as you go from $1 (no subscription). Set CAELARA_PAYER_KEY to a prepaid Caelara key or a local wallet key so calls past the free ones are paid instead of failing, within CAELARA_MAX_SPEND dollars a day; call caelara_account_status first to check credits.'

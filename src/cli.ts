@@ -15,7 +15,7 @@ import { ensureWallet } from './wallet.js'
 import { createWalletTools } from './wallet-tools.js'
 import { createPayer, viemSigner, type Payer } from './x402.js'
 
-const VERSION = '1.4.0'
+const VERSION = '1.4.1'
 
 const HELP = `caelara-mcp: one MCP server (stdio) for the ten Caelara Labs API suites. Powered by Caelara Labs.
 
