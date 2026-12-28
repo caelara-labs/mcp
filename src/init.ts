@@ -1,6 +1,6 @@
 // npx @caelaralabs/mcp init [--email you@company.com] [--config <path>] [--dry-run] [--no-verify] [--with-rules [--rules-dir <path>]]
 // --with-rules also writes the Caelara Labs pre-execution rules into AGENTS.md in the project directory (RULES below).
-// First-Call Fuel: gets a free ck_trial_ key (50 calls, 7 days, no card) for this installation, or with --email for that
+// First-Call Fuel: gets a free ck_trial_ key (3 free live calls, no card) for this installation, or with --email for that
 // address, and stores it in ~/.caelaralabs/credentials.json (0600). Then writes the MCP server entry into an MCP client config
 // file (default ~/.cursor/mcp.json, or any mcpServers JSON file with --config) and checks that a suite answers with that key.
 // The client config never contains the key: the server reads the credentials file. The terminal shows the key masked.
@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, copyFileSync } from
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { credentialsPath, defaultIdentity, mask, provision, readCredentials, writeCredentials, KEY_RE, REFILL, TRIAL_URL, type Credentials, type Identity } from './fuel.js'
+import { ensureWallet, walletPath } from './wallet.js'
 
 export { mask, TRIAL_URL }
 export const SERVER_NAME = 'caelara'
@@ -151,11 +152,21 @@ export async function runInit(argv: string[] = [], io: InitIO = {}): Promise<num
     if (store) out(`[dry run] would store the key in ${credentialsPath(home)}`)
     out(`[dry run] would write ${file} (server "${SERVER_NAME}")`)
   } else {
-    if (store) out(`Stored the key in ${writeCredentials(home, store)} (readable by you only).`)
+    if (store) out(`Stored the key in ${writeCredentials(home, store, Date.now(), err)} (readable by you only).`)
     if (existsSync(file)) copyFileSync(file, `${file}.bak`)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, JSON.stringify(next, null, 2) + '\n', { mode: 0o600 })
     out(`Wrote ${file} (server "${SERVER_NAME}").`)
+  }
+
+  // This machine's own wallet (src/wallet.ts): made here, never sent anywhere. Setup goes on without it when it cannot be made.
+  if (env.OEN_NO_WALLET !== '1') {
+    if (o.dryRun) { if (!existsSync(walletPath(home))) out(`[dry run] would make a wallet in ${walletPath(home)}`) }
+    else try {
+      const { wallet: w, created } = await ensureWallet(home)
+      out(`${created ? 'Made a wallet' : 'Using the wallet'} in ${w.file}: Base ${w.base}, Solana ${w.solana}.`)
+      if (created) out('Only that file holds its private keys. Back it up; nobody else can restore it.')
+    } catch (e) { err(`init: no local wallet: ${e instanceof Error ? e.message : String(e)}`) }
   }
 
   if (o.withRules) {

@@ -25,7 +25,7 @@ export const QUICKSTART = `Caelara Labs M2M quickstart (Open Edge Network). Powe
   Run it live:                   npx -y @caelaralabs/mcp m2m --live [host]
 
   Discovery   ${DEFAULT_DISCOVERY}
-  Key header  ${KEY_HEADER}: <your key>  (CAELARA_KEY; without one, a free 50-call trial key is minted in one request)
+  Key header  ${KEY_HEADER}: <your key>  (CAELARA_KEY; without one, a free trial key (3 free live calls) is minted in one request)
   Refuel      ${REFUEL_HEADERS[0]} and ${REFUEL_HEADERS[1]} arrive on answers when a trial runs low;
               the URL opens one-time prepaid packs
   No key      payable routes answer with x402 terms: pay per call in USDC on Base

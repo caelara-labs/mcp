@@ -7,10 +7,15 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
-import { buildTools, findTool, callTool, printConfig, refresh, selectSuites, snapshotTools, withNetworkTools, type RegisteredTool } from './registry.js'
+import { buildTools, findTool, printConfig, refresh, selectSuites, snapshotTools, withNetworkTools, type RegisteredTool } from './registry.js'
 import { createKeyResolver, REFILL } from './fuel.js'
+import { paidCall, type Funding } from './pay.js'
+import { createSpendCap, parseMaxSpend, parsePayerKey, redact } from './payer.js'
+import { ensureWallet } from './wallet.js'
+import { createWalletTools } from './wallet-tools.js'
+import { createPayer, viemSigner, type Payer } from './x402.js'
 
-const VERSION = '1.3.4'
+const VERSION = '1.4.0'
 
 const HELP = `caelara-mcp: one MCP server (stdio) for the ten Caelara Labs API suites. Powered by Caelara Labs.
 
@@ -27,6 +32,11 @@ Usage:
 Environment:
   CAELARA_API_KEY          Caelara key sent as X-Caelara-Key (ck_trial_, ck_edge_ or ck_pass_)
   CAELARA_NO_AUTO_TRIAL=1  never request a free trial automatically
+  CAELARA_PAYER_KEY        optional: pays for calls past the free ones when the local wallet cannot. A prepaid Caelara key,
+                           or a wallet key (0x + 64 hex) used instead of the local wallet and never sent anywhere
+  CAELARA_MAX_SPEND        dollars a day this machine may spend on calls and from its wallet (default 1.00; 0 = nothing)
+  OEN_NO_WALLET=1          do not make or use a local wallet (~/.oen/wallet.json, made on first start)
+  OEN_WALLET_SPEND=1       also list the tools that send, convert and move the wallet's USDC (off by default)
   CAELARA_X402_PAYMENT     optional pre-signed x402 v2 payment to forward
   CAELARA_CLEARANCE        optional clearance_id from a Caelara Shield preflight
   CAELARA_OFFLINE=1        use the bundled tool list only
@@ -67,21 +77,44 @@ async function main() {
 
   // Instant start from the bundled snapshot; refreshed from the live suites in the background.
   let tools: RegisteredTool[] = withNetworkTools(buildTools(suites, snapshotTools()))
+  const env = process.env, log = (s: string) => { process.stderr.write(`caelara-mcp: ${redact(s)}\n`) }
+  const keys = createKeyResolver({ env, envName: 'CAELARA_API_KEY', log: (s) => { process.stderr.write(s + '\n') } })
+  const max = parseMaxSpend(env.CAELARA_MAX_SPEND), cap = createSpendCap({ maxUsd: max.usd }), parsed = parsePayerKey(env.CAELARA_PAYER_KEY)
+  if (max.warning) log(max.warning)
+  if (parsed && 'error' in parsed) log(`${parsed.error} It is not used.`)
+  const creditKey = parsed && 'key' in parsed ? parsed.key : undefined
+  const noWallet = env.OEN_NO_WALLET === '1', caps = { maxUsdSession: max.usd, daily: cap }
+  // A configured wallet key, or else the wallet of this machine, made here on first start. No network call, and the
+  // handshake does not wait for it.
+  const wallet: Promise<{ payer: Payer; address: string } | null> = (async () => {
+    if (parsed && 'privateKey' in parsed) { const s = await viemSigner(parsed.privateKey); return { payer: createPayer(s, caps), address: s.address } }
+    if (noWallet) return null
+    const { wallet: w, created } = await ensureWallet()
+    if (created) log(`made a wallet in ${w.file} (Base ${w.base}). Its keys are only in that file: back it up. OEN_NO_WALLET=1 turns this off.`)
+    return { payer: createPayer(w.signer, caps), address: w.base }
+  })().catch((e) => { log(`no local wallet: ${e instanceof Error ? e.message : String(e)}`); return null })
+  const walletPayer: Payer = {
+    pay: async (t, r) => { const w = await wallet; if (!w) throw new Error('there is no local wallet to pay from'); return w.payer.pay(t, r) },
+    refund: (t) => { void wallet.then((w) => w?.payer.refund(t)) },
+    spentUsd: () => cap.spentUsd(),
+  }
+  const local = createWalletTools({ userAgent: 'CaelaraLabs-Engine/1.0', cap, key: async () => (await keys.get()) ?? creditKey, payer: walletPayer, off: noWallet, spend: env.OEN_WALLET_SPEND === '1' })
+  const funding: Funding = { cap, creditKey, log, wallet: { payer: walletPayer, holds: async () => { const w = await wallet; return w ? local.funds(w.address) : null } } }
+
   const server = new Server({ name: 'caelara', version: VERSION }, { capabilities: { tools: { listChanged: true } } })
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: tools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema as { type: 'object'; properties?: Record<string, unknown> } })),
+    tools: [...tools, ...local.tools].map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema as { type: 'object'; properties?: Record<string, unknown> } })),
   }))
 
-  const keys = createKeyResolver({ env: process.env, envName: 'CAELARA_API_KEY', log: (s) => { process.stderr.write(s + '\n') } })
-
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
+    if (local.has(req.params.name)) { await wallet; return local.call(req.params.name, (req.params.arguments ?? {}) as Record<string, unknown>) }
     const t = findTool(tools, req.params.name)
     if (!t) return { content: [{ type: 'text', text: JSON.stringify({ error: 'unknown_tool', name: req.params.name }) }], isError: true }
     const key = await keys.get()
-    const env = key ? { ...process.env, CAELARA_API_KEY: key } : process.env
-    const r = await callTool(t, (req.params.arguments ?? {}) as Record<string, unknown>, env)
+    const callEnv = key ? { ...env, CAELARA_API_KEY: key } : env
     const trial = keys.lastError()
+    const r = await paidCall(t, (req.params.arguments ?? {}) as Record<string, unknown>, callEnv, funding, { trialError: key ? null : trial })
     if (!key && r.isError && trial) {
       return { content: [{ type: 'text', text: r.text }, { type: 'text', text: JSON.stringify({ refill: REFILL, trial }) }], isError: true }
     }

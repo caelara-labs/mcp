@@ -30,7 +30,7 @@ test('suite selection: flag beats env, default is all ten, duplicates collapse',
   assert.throws(() => R.selectSuites(['--suites=geo,moon'], {}), /Valid suites/)
 })
 
-test('snapshot: 102 tools, namespaced names within 64 characters, schemas present, no swap wording', () => {
+test('snapshot: every tool is there, with namespaced names within 64 characters, schemas present, no swap wording', () => {
   const tools = R.buildTools([...R.ALL_SUITES], R.snapshotTools())
   assert.equal(tools.length, 102)
   for (const t of tools) {
@@ -102,7 +102,7 @@ test('stdio: initialize + tools/list enumerate all ten suites (offline snapshot)
   assert.equal(tools.length, 102)
   assert.ok(tools.some((t) => t.name === 'caelara_crypto_multi_regime') && tools.some((t) => t.name === 'caelara_crypto_sol_regime'), 'regime tools at startup over stdio')
   assert.deepEqual([...new Set(tools.map((t) => t.name.split('_')[1]))].sort(), [...R.ALL_SUITES].sort())
-  assert.deepEqual(replies[1].result.tools.filter((t) => !t.name.startsWith('caelara_')).map((t) => t.name), ['shield_check_expenditure', 'shield_inspect'], 'plus the network pre-spend and pre-execution tools')
+  assert.deepEqual(replies[1].result.tools.filter((t) => !t.name.startsWith('caelara_')).map((t) => t.name), ['shield_check_expenditure', 'shield_inspect', 'oen_wallet_status', 'oen_wallet_provision', 'oen_name_resolve'], 'plus the network pre-spend and pre-execution tools and the local wallet tools')
 })
 
 test('stdio: --suites limits the tool list', async () => {
@@ -110,7 +110,7 @@ test('stdio: --suites limits the tool list', async () => {
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } } },
     { jsonrpc: '2.0', id: 2, method: 'tools/list' },
   ])
-  assert.equal(replies[1].result.tools.length, 32, '30 suite tools plus shield_check_expenditure and shield_inspect')
+  assert.equal(replies[1].result.tools.length, 35, 'the suite tools plus shield_check_expenditure, shield_inspect and the three local wallet tools')
 })
 
 test('CAELARA_CLEARANCE is opt-in: forwarded as X-Caelara-Clearance only when set to a valid clearance id', async () => {
@@ -187,7 +187,7 @@ test('--help prints usage and exits 0 without starting the server', () => {
   assert.match(r.stdout, /Usage:/); assert.match(r.stdout, /pass\/\?src=workbench/)
 })
 
-test('the 102 suite tool listings are unchanged by the network pre-spend tool (snapshot)', async () => {
+test('the suite tool listings are unchanged by the network pre-spend tool (snapshot)', async () => {
   const { createHash } = await import('node:crypto')
   const tools = R.buildTools([...R.ALL_SUITES], R.snapshotTools())
   // pinned to the 1.3.0 catalog (snapshot of 2026-11-28 with the two market regime tools); update with a deliberate refresh

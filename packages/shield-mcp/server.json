@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.caelaralabs/shield",
+  "title": "Caelara Shield",
+  "description": "Pre-execution checks for prompts, links and agent actions. Heuristic screening — will miss attacks.",
+  "version": "1.7.4",
+  "websiteUrl": "https://getshield.caelaralabs.com",
+  "repository": {
+    "url": "https://github.com/caelara-labs/shield-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://shield.caelaralabs.com/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@caelaralabs/shield-mcp",
+      "version": "1.7.4",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CAELARA_KEY",
+          "description": "Optional Caelara key (ck_trial_, ck_edge_ or ck_pass_). Without it, run npx -y @caelaralabs/shield-mcp init for a free trial.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

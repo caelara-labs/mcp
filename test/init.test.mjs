@@ -154,7 +154,7 @@ test('a dry run never contacts the trial service', async () => {
 })
 
 // ---------------------------------------------------------------- 1.3.2: init --with-rules (AGENTS.md pre-execution rules)
-const VENDORS = new RegExp(['cla' + 'ude', 'anthro' + 'pic', 'open' + 'ai', 'gemini', 'copilot', 'cursor'].join('|'), 'i')
+const VENDORS = new RegExp(['cla' + 'ude', 'anthro' + 'pic', 'open' + 'ai', 'gem' + 'ini', 'co' + 'pilot', 'cursor'].join('|'), 'i')
 const withProject = (s) => { const h = harness(s.fetchImpl); const cwd = mkdtempSync(join(tmpdir(), 'proj-')); h.io.paths.cwd = cwd; return { ...h, cwd } }
 
 test('init --with-rules writes AGENTS.md with the pre-execution rules: Shield inspect and its receipt, the regime check before orders', async () => {

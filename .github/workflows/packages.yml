@@ -1,0 +1,25 @@
+name: packages
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [open-edge-mcp, shield-mcp, agent-guard]
+        node: [20, 22]
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: if [ -f package-lock.json ]; then npm ci; fi
+      - run: npm run build --if-present
+      - run: node --test test/*.test.mjs

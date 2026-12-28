@@ -1,0 +1,52 @@
+{
+  "name": "@caelaralabs/open-edge-mcp",
+  "version": "1.3.0",
+  "mcpName": "com.caelaralabs/open-edge-network",
+  "description": "MCP server for the Open Edge Network: pre-execution guard, delegated sub-keys, deterministic sandbox, bounties with escrow, encrypted scratchpads, know-your-agent and the ten edge suites. Free tier with no key.",
+  "type": "module",
+  "bin": {
+    "open-edge-mcp": "dist/cli.js"
+  },
+  "main": "./dist/proxy.js",
+  "types": "./dist/proxy.d.ts",
+  "exports": {
+    ".": "./dist/proxy.js",
+    "./x402": "./dist/x402.js",
+    "./wallet": "./dist/wallet.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "optionalDependencies": {
+    "viem": "2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agents",
+    "x402",
+    "edge",
+    "sandbox",
+    "guard",
+    "open-edge-network"
+  ],
+  "author": "Open Edge Network <ops@caelaralabs.com>",
+  "license": "MIT",
+  "homepage": "https://edge.caelaralabs.com"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "@caelaralabs/agent-guard",
+  "version": "1.2.2",
+  "description": "Guard agent inputs and outputs: prompt-injection scanning, input firewall, output validation, PII redaction and domain trust checks. Typed SDK (ESM and CommonJS) and CLI.",
+  "type": "module",
+  "bin": {
+    "agent-guard": "dist/esm/cli.js"
+  },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "scripts/setup-local-fallback.mjs",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/postbuild.mjs",
+    "test": "node --test test/",
+    "setup:local-fallback": "node scripts/setup-local-fallback.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5"
+  },
+  "keywords": [
+    "prompt-injection",
+    "agents",
+    "guardrails",
+    "pii",
+    "redaction",
+    "output-validation",
+    "json-schema",
+    "domain-trust",
+    "x402"
+  ],
+  "author": "Caelara Labs <ops@caelaralabs.com>",
+  "license": "MIT",
+  "homepage": "https://caelaralabs.com"
+}

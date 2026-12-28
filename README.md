@@ -4,7 +4,7 @@
 [![ci](https://github.com/caelara-labs/mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/caelara-labs/mcp/actions/workflows/ci.yml)
 [![caelara-labs/mcp MCP server](https://glama.ai/mcp/servers/caelara-labs/mcp/badges/score.svg)](https://glama.ai/mcp/servers/caelara-labs/mcp)
 
-One MCP server for the Caelara Labs edge: pre-execution screening, deterministic sandboxed execution, scoped sub-keys and offline-verifiable Ed25519 receipts, plus tools for web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media. Powered by Caelara Labs (https://caelaralabs.com) · Software that decides, never custody.
+One MCP server for the Caelara Labs edge: pre-execution screening, deterministic sandboxed execution, scoped sub-keys and offline-verifiable Ed25519 receipts, plus tools for web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media. Powered by Caelara Labs (https://caelaralabs.com) · Software that decides and proves, never custody.
 
 ## Pre-execution security · Intelligence · Verifiable execution
 
@@ -58,6 +58,30 @@ npx -y @caelaralabs/mcp
 
 Works with any MCP client that runs a stdio server: Cursor, Windsurf, Cline, Zed and desktop assistants. Node 18 or newer.
 
+## Your agent's own wallet
+
+On first start (or with `npx -y @caelaralabs/mcp init`) the server makes one Base key and one Solana key on your machine and keeps them in
+`~/.oen/wallet.json`. The file is readable by you only on macOS and Linux; Windows does not enforce that mode, and the file
+sits in your user profile. The keys are never sent anywhere, printed or logged, and an existing file is never overwritten.
+Nobody else has a copy: back it up. `OEN_NO_WALLET=1` turns the wallet off.
+
+| Tool | What it does |
+| :--- | :--- |
+| `oen_wallet_status` | Addresses, balances, the daily cap and what is left of it. Free. |
+| `oen_wallet_provision` | Makes the wallet if there is none, signs an ownership text with each key and binds both addresses to your Caelara key with a signed know-your-agent pass (5 EGU). It signs that exact text and refuses any other. |
+| `oen_name_resolve` | Looks up a `name.oen` handle: the addresses its holder proved, its endpoints and its credential. Free. |
+
+**Paying for calls.** When a call passes the free ones and this wallet holds enough USDC on Base, the server signs an x402
+payment for exactly the quoted amount, within `CAELARA_MAX_SPEND` dollars a day. Otherwise it uses the prepaid key in
+`CAELARA_PAYER_KEY`, and with neither it returns the terms and a link to a prepaid pass from $1.
+
+**Sending and converting (off by default).** `OEN_WALLET_SPEND=1` adds `oen_wallet_send` (USDC on Base to an address or a
+`name.oen`), `oen_wallet_convert` (USDC and ETH on Base) and `oen_wallet_move` (USDC from Base to Ethereum, Optimism, Polygon
+or Arbitrum). Each shows a plan first and acts only with `execute: true`, counts against the same daily cap, and needs a
+little ETH for gas. Converting and moving carry a 0.50% fee that the public router contract takes on-chain; Caelara Labs never
+builds the transaction or holds the funds. Every signed transaction goes to `POST /v1/rpc/screen` before it is broadcast, and
+anything but "allow" stops it. Heuristic screening — will miss attacks: keep only a small balance here.
+
 ## Runnable examples
 
 Clone the repository and run them with plain Node: no install step, no build, no dependencies.
@@ -68,7 +92,6 @@ git clone https://github.com/caelara-labs/mcp && cd mcp
 node examples/verify-receipt-offline.mjs    # offline Ed25519 receipt verification: no key, no network
 node examples/sandbox-and-receipt.mjs       # deterministic JS sandbox + an execution receipt checked locally
 node examples/scoped-subkey-guard.mjs       # scoped sub-key + policy guard + offline verification of the signed pass
-node examples/osint-oracle-and-screen.mjs   # verifiable web intelligence + a pre-execution screen, both receipts checked locally
 ```
 
 | Example | What it shows |
@@ -76,7 +99,6 @@ node examples/osint-oracle-and-screen.mjs   # verifiable web intelligence + a pr
 | [`examples/sandbox-and-receipt.mjs`](examples/sandbox-and-receipt.mjs) | Runs the same JavaScript twice in the edge sandbox (no network, filesystem or environment; 50 ms; 32 MB), shows both runs return the same result and result hash, then checks the Ed25519 execution receipt locally and that it names the SHA-256 of this exact code. Without a key it verifies the bundled sample receipt. |
 | [`examples/scoped-subkey-guard.mjs`](examples/scoped-subkey-guard.mjs) | Mints a sub-key that may call only the policy guard, with a hard cap and a 5-minute expiry; asks the guard about an action with only the payload's SHA-256; verifies the signed pass offline; shows a call outside the sub-key's scope being refused; and always revokes the sub-key. Sub-keys are minted from a `ck_edge_` or `ck_pass_` key. |
 | [`examples/verify-receipt-offline.mjs`](examples/verify-receipt-offline.mjs) | Checks a real network-signed receipt against a pinned copy of `https://api.caelaralabs.com/.well-known/jwks.json` (`--live` refreshes it), then shows a one-character change being rejected. |
-| [`examples/osint-oracle-and-screen.mjs`](examples/osint-oracle-and-screen.mjs) | Observes a domain with `GET /v1/oen/intel` from several edge locations and client profiles, checks the Ed25519 `oen-receipt/1` receipt locally, recomputes its RFC 6962 Merkle root from the five leaves, then screens a page snippet with `POST /v1/shield/inspect` and checks that receipt too. Without a key it verifies a real oracle answer bundled in `examples/fixtures`. |
 
 ```text
 $ node examples/sandbox-and-receipt.mjs
@@ -87,27 +109,6 @@ signature   VALID, checked locally against oen-e507b0f5aef381b9
 bound       the receipt names the SHA-256 of this exact code
 tamper      one changed character is rejected
 ```
-
-### Verifiable web intelligence in two lines
-
-`GET /v1/oen/intel` answers with `oen-receipt/1` headers (`X-OEN-Receipt-Hash`, `X-OEN-Merkle-Root`, `X-Prev-Receipt-Hash`) and an Ed25519 receipt in `X-Caelara-Receipt`. Check it with the published key set and nothing else:
-
-```bash
-curl -s -D - -o intel.json -H "X-Caelara-Key: $CAELARA_API_KEY" "https://api.caelaralabs.com/v1/oen/intel?target=example.com" | grep -iE "^x-(oen|prev)"
-node examples/verify-receipt-offline.mjs "$(node -p "require('./intel.json').receipt")" --live
-```
-
-A real answer, captured 2026-12-03 and bundled as `examples/fixtures/oen-intel-receipt.json`:
-
-```text
-X-OEN-Receipt-Format: oen-receipt/1
-X-OEN-Receipt-Hash:   cdf50cc5ad46081b6457c89de587bd5b128b672d887d3bd050b3480d0bc3415c
-X-OEN-Merkle-Root:    c573ed5c06ef37e6b27819d986f19ca7c4cca5ea00e0d3e82bb7d2638b6baa9e
-X-Prev-Receipt-Hash:  0000000000000000000000000000000000000000000000000000000000000000
-signature:            VALID, checked locally against oen-e507b0f5aef381b9
-```
-
-Send the `X-OEN-Merkle-Root` you hold as `X-Prev-Receipt-Hash` on the next call for the same target: the answer chains to it and reports `mutated` with the exact fields that changed. A partial observation is still signed and does not advance the chain. With no key the route answers HTTP 402 with x402 v2 terms; `npx -y @caelaralabs/mcp init` sets up a trial key.
 
 **Where calls go:** every tool call is sent to the matching Caelara Labs edge API at `https://<suite>.caelaralabs.com`, through that suite's `/mcp` endpoint. Only this thin server runs locally, and it does not log or store requests.
 
@@ -218,3 +219,31 @@ npx -y @caelaralabs/mcp init --with-rules
 ```
 
 It writes an `AGENTS.md` in the current directory (or `--rules-dir <path>`) that tells assistants building agents, apps or bots there to screen external URLs, untrusted input and spend actions with Caelara Shield (`POST https://agent.caelaralabs.com/v1/shield/inspect`, keeping the offline-verifiable `X-Caelara-Receipt`), and to check `GET https://crypto.caelaralabs.com/v1/crypto/multi-regime` (`halt`, `recommended_edge_addon_cents`) before automated orders. An existing `AGENTS.md` is kept: it is copied to `AGENTS.md.bak` and the rules are added as one delimited section, refreshed in place on later runs. `--dry-run --with-rules` shows what would change.
+
+## Packages in this repository
+
+The root of this repository is `@caelaralabs/mcp`. The other packages are complete on their own: each has its own README, tests
+and license, and none needs the root to build.
+
+| Folder | Package | What it is |
+|---|---|---|
+| `.` | [`@caelaralabs/mcp`](https://www.npmjs.com/package/@caelaralabs/mcp) | One MCP server for the Caelara Labs suites |
+| [`packages/open-edge-mcp`](packages/open-edge-mcp) | [`@caelaralabs/open-edge-mcp`](https://www.npmjs.com/package/@caelaralabs/open-edge-mcp) | MCP server for Open Edge Network: policy guard, scoped sub-keys and sandboxed execution |
+| [`packages/shield-mcp`](packages/shield-mcp) | [`@caelaralabs/shield-mcp`](https://www.npmjs.com/package/@caelaralabs/shield-mcp) | Caelara Shield: screens prompts, links and outputs before they run |
+| [`packages/agent-guard`](packages/agent-guard) | [`@caelaralabs/agent-guard`](https://www.npmjs.com/package/@caelaralabs/agent-guard) | Typed SDK and command line for input and output checks |
+
+Work on one package:
+
+```bash
+cd packages/open-edge-mcp
+npm ci && npm test
+```
+
+One more runnable example, [`examples/osint-oracle-and-screen.mjs`](examples/osint-oracle-and-screen.mjs), checks a real signed
+web-intelligence answer offline and recomputes its Merkle root. It needs no key and no network:
+
+```bash
+node examples/osint-oracle-and-screen.mjs
+```
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).

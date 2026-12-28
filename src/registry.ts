@@ -47,12 +47,21 @@ export function priceFromTerms(terms: unknown): string | null {
   return Number.isFinite(n) && n > 0 ? `${n / 1e6} USDC per call` : null
 }
 
+// The network's free pool is spent (the suite says free_calls_exhausted, or the trial service refused a key as rate_limited):
+// a free trial is no longer on offer here, so the answer points to a prepaid key or x402 only.
+export const EXHAUSTED_MESSAGE = "Payment required: this network's 3 free live calls are used up. Set CAELARA_API_KEY to a prepaid key (ck_pass_) from https://caelaralabs.com/pass/?src=mcp (from $1, no subscription), or pay per call with x402 in USDC on Base (CAELARA_X402_PAYMENT)."
+export function freePoolSpent(terms: unknown, trialError?: { error?: string } | null): boolean {
+  return (!!terms && typeof terms === 'object' && (terms as { free_calls_exhausted?: unknown }).free_calls_exhausted === true) || trialError?.error === 'rate_limited'
+}
+
 // A readable payment_required tool result: price, where to get a key or a prepaid pack, and the raw x402 terms. Never the key.
-export function paymentRequired(terms: unknown, hasKey: boolean): string {
-  const message = (hasKey
-    ? 'Payment required: your Caelara key was not accepted or has no calls left. '
-    : 'Payment required: no Caelara key is set. Run npx -y @caelaralabs/mcp init for a free trial, or set CAELARA_API_KEY to a trial (ck_trial_), free developer (ck_edge_) or prepaid (ck_pass_) key. ') +
-    `Get a key or a prepaid pack at ${PASS_URL}, or pay per call with x402 in USDC on Base (CAELARA_X402_PAYMENT).`
+export function paymentRequired(terms: unknown, hasKey: boolean, trialError?: { error?: string } | null): string {
+  const message = freePoolSpent(terms, trialError)
+    ? EXHAUSTED_MESSAGE
+    : (hasKey
+      ? 'Payment required: your Caelara key was not accepted or has no calls left. '
+      : 'Payment required: no Caelara key is set. Run npx -y @caelaralabs/mcp init for a free trial, or set CAELARA_API_KEY to a trial (ck_trial_), free developer (ck_edge_) or prepaid (ck_pass_) key. ') +
+      `Get a key or a prepaid pack at ${PASS_URL}, or pay per call with x402 in USDC on Base (CAELARA_X402_PAYMENT).`
   return JSON.stringify({ error: 'payment_required', status: 402, message, price: priceFromTerms(terms) ?? undefined, get_key: PASS_URL, discovery: DISCOVERY_URL, terms })
 }
 
@@ -184,7 +193,7 @@ export async function refresh(suites: SuiteId[], f: Fetch = fetch): Promise<{ to
 // Forward a tool call to the suite's MCP endpoint. Your key goes as X-Caelara-Key; an optional pre-signed x402
 // payment goes as PAYMENT-SIGNATURE (x402 v2) and X-PAYMENT. Without either, the suite answers with its x402 payment terms. CAELARA_CLEARANCE (opt-in) is the
 // clearance_id from an optional Caelara Shield preflight; it is forwarded as X-Caelara-Clearance and changes nothing else.
-export async function callTool(t: RegisteredTool, args: Record<string, unknown>, env: NodeJS.ProcessEnv, f: Fetch = fetch, ms = 15000): Promise<{ text: string; isError: boolean }> {
+export async function callTool(t: RegisteredTool, args: Record<string, unknown>, env: NodeJS.ProcessEnv, f: Fetch = fetch, ms = 15000, opts: { trialError?: { error?: string } | null } = {}): Promise<{ text: string; isError: boolean }> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', 'User-Agent': 'CaelaraLabs-Engine/1.0' }
   if (env.CAELARA_API_KEY) headers['X-Caelara-Key'] = env.CAELARA_API_KEY
   // x402 v2 first (PAYMENT-SIGNATURE), X-PAYMENT as the legacy fallback for older hosts.
@@ -197,7 +206,7 @@ export async function callTool(t: RegisteredTool, args: Record<string, unknown>,
     let j: { result?: { content?: Array<{ type: string; text?: string }>; isError?: boolean; _meta?: { paymentRequired?: boolean; status?: number } }; error?: { message?: string } } | null = null
     try { j = JSON.parse(raw) } catch { j = null }
     const hasKey = Boolean(env.CAELARA_API_KEY)
-    if (r.status === 402) return { text: paymentRequired(j ?? decodeTerms(r.headers.get('payment-required')), hasKey), isError: true }
+    if (r.status === 402) return { text: paymentRequired(j ?? decodeTerms(r.headers.get('payment-required')), hasKey, opts.trialError), isError: true }
     if (!j || typeof j !== 'object') return { text: JSON.stringify({ error: 'upstream_error', status: r.status }), isError: true }
     if (j.error) return { text: JSON.stringify({ error: 'upstream_error', message: j.error.message ?? '' }), isError: true }
     const text = (j.result?.content ?? []).map((c) => c.text ?? '').join('\n')
@@ -205,7 +214,7 @@ export async function callTool(t: RegisteredTool, args: Record<string, unknown>,
     if (j.result?._meta?.paymentRequired === true || j.result?._meta?.status === 402) {
       let terms: unknown = text
       try { terms = JSON.parse(text) } catch { /* keep the text */ }
-      return { text: paymentRequired(terms, hasKey), isError: true }
+      return { text: paymentRequired(terms, hasKey, opts.trialError), isError: true }
     }
     return { text, isError: j.result?.isError === true }
   } catch (e) {
