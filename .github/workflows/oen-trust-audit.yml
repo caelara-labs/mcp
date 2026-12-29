@@ -1,0 +1,28 @@
+name: OEN Verified
+# Audits the public domain behind this repository, then verifies a live signed receipt on the runner.
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: oen-trust-audit
+jobs:
+  trust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Audit caelaralabs.com
+        uses: caelara-labs/audit-action@v1
+        with:
+          domain: caelaralabs.com
+          api-key: ${{ secrets.CAELARA_API_KEY }}
+          min-score: 70
+      - name: Fetch a live signed receipt
+        id: live
+        run: |
+          set -euo pipefail
+          receipt=$(curl -fsSL --max-time 30 https://oen.caelaralabs.com/demo/.well-known/oen-verified.json | jq -ce .receipt)
+          echo "receipt=$receipt" >> "$GITHUB_OUTPUT"
+      - name: Verify the receipt
+        uses: caelara-labs/verify-action@v1
+        with:
+          receipt-json: ${{ steps.live.outputs.receipt }}

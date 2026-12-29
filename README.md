@@ -3,6 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@caelaralabs/mcp?label=npm&color=7FC8A0)](https://www.npmjs.com/package/@caelaralabs/mcp)
 [![ci](https://github.com/caelara-labs/mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/caelara-labs/mcp/actions/workflows/ci.yml)
 [![caelara-labs/mcp MCP server](https://glama.ai/mcp/servers/caelara-labs/mcp/badges/score.svg)](https://glama.ai/mcp/servers/caelara-labs/mcp)
+[![OEN Verified](https://github.com/caelara-labs/mcp/actions/workflows/oen-trust-audit.yml/badge.svg)](https://caelaralabs.com/audit/)
 
 One MCP server for the Caelara Labs edge: pre-execution screening, deterministic sandboxed execution, scoped sub-keys and offline-verifiable Ed25519 receipts, plus tools for web intelligence, social analytics, agent safety, compliance, e-commerce, SEO, documents, on-chain intelligence, locale and media. Powered by Caelara Labs (https://caelaralabs.com) · Software that decides and proves, never custody.
 
