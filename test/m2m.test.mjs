@@ -34,7 +34,7 @@ test('--print-config and --version answer as before (the version is the package 
   assert.equal(cli(['--version']).stdout, pkg.version + '\n')
   const server = JSON.parse(readFileSync(new URL('../server.json', import.meta.url), 'utf8'))
   assert.equal(server.version, pkg.version); assert.equal(server.packages[0].version, pkg.version)
-  assert.equal(pkg.mcpName, 'com.caelaralabs/mcp'); assert.equal(pkg.homepage, 'https://edge.caelaralabs.com'); assert.equal(pkg.repository, undefined)
+  assert.equal(pkg.mcpName, 'com.caelaralabs/mcp'); assert.equal(pkg.homepage, 'https://edge.caelaralabs.com'); assert.equal(pkg.repository.url, 'git+https://github.com/caelara-labs/mcp.git')
   assert.equal(server.websiteUrl, 'https://edge.caelaralabs.com')
 })
 

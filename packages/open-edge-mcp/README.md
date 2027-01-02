@@ -5,7 +5,7 @@ caps, a deterministic JavaScript sandbox with signed execution receipts, bountie
 know-your-agent attestation, provenance and reputation, plus the ten edge suites.
 
 ```
-npx -y @caelaralabs/open-edge-mcp
+npx -y @caelaralabs/open-edge-mcp@1.3.1
 ```
 
 No key needed to start: 3 free live calls to test per network in total, never refilled; after that, pay as you go from
@@ -14,14 +14,14 @@ $1 (no subscription) or per call over HTTP 402. Every pass and receipt verifies 
 
 ## Configure
 
-Print a config: `npx -y @caelaralabs/open-edge-mcp --print-config`
+Print a config: `npx -y @caelaralabs/open-edge-mcp@1.3.1 --print-config`
 
 ```json
 {
   "mcpServers": {
     "open-edge": {
       "command": "npx",
-      "args": ["-y", "@caelaralabs/open-edge-mcp"],
+      "args": ["-y", "@caelaralabs/open-edge-mcp@1.3.1"],
       "env": { "OPEN_EDGE_API_KEY": "<optional key>", "OPEN_EDGE_PERSONA": "all" }
     }
   }
@@ -46,15 +46,15 @@ When a call reaches the payment wall (no key, or a key with no credits left), th
 - **Prepaid key:** with `CAELARA_PAYER_KEY`, whose credits pay for it. Later calls in the session use it directly.
 - **Wallet key:** with one EIP-3009 authorization for exactly the quoted amount, only for USDC on Base (x402 v1 and v2
   terms), and only within the caps. The key stays in this process and is never sent anywhere. Signing needs viem:
-  `npx -y -p @caelaralabs/open-edge-mcp -p viem open-edge-mcp`. Use a dedicated wallet holding a small balance.
+  `npx -y -p @caelaralabs/open-edge-mcp@1.3.1 -p viem open-edge-mcp`. Use a dedicated wallet holding a small balance.
 
 A retry that is not paid is not counted. Logs on stderr show amounts and masked keys only. Every remote tool states its
 pricing in `tools/list`, and the free local `caelara_account_status` tool shows the credits left, the cap and what is
-left of it today, and a checkout link. `npx -y @caelaralabs/open-edge-mcp --print-config` prints the client entry.
+left of it today, and a checkout link. `npx -y @caelaralabs/open-edge-mcp@1.3.1 --print-config` prints the client entry.
 
 ## Your agent's own wallet
 
-On first start (or with `npx -y @caelaralabs/open-edge-mcp init`) the server makes one Base key and one Solana key on your machine and keeps them in
+On first start (or with `npx -y @caelaralabs/open-edge-mcp@1.3.1 init`) the server makes one Base key and one Solana key on your machine and keeps them in
 `~/.oen/wallet.json`. The file is readable by you only on macOS and Linux; Windows does not enforce that mode, and the file
 sits in your user profile. The keys are never sent anywhere, printed or logged, and an existing file is never overwritten.
 Nobody else has a copy: back it up. `OEN_NO_WALLET=1` turns the wallet off.
@@ -94,5 +94,26 @@ Streamable HTTP endpoints, by role: `https://api.caelaralabs.com/mcp/security`, 
 Atomic calls cost 1 EGU and composite calls 5 EGU; the sandbox costs 2, the guard 1, sub-key minting 1, human approval 5,
 scratchpad writes 3 and reads 1, and know-your-agent 5. Without an account: $0.005 per atomic call and $0.025 per
 composite call over HTTP 402. Nothing is charged for a failed or partial call.
+
+## Supply chain & outbound surface
+
+| | |
+|---|---|
+| Runtime dependencies | None; `viem` is optional, for signing |
+| Install scripts | None |
+| Hosts it connects to | `api.caelaralabs.com`, or the host in `OPEN_EDGE_HOST`; `orldo.com/mcp` for the seven ORLDO tools, without a key; Base and Solana public RPC (`mainnet.base.org`, `base-rpc.publicnode.com`, `solana-rpc.publicnode.com`) for the wallet's balances; Only with `OEN_WALLET_SPEND=1`: `api.paraswap.io` and `app.across.to` for quotes you ask for |
+| Files it writes | `~/.caelaralabs/spend.json`, and `~/.oen/wallet.json` unless `OEN_NO_WALLET=1` |
+| Exact version | `npm install --save-exact @caelaralabs/open-edge-mcp@1.3.1`; the digests are in [npm-pins.json](https://caelaralabs.com/releases/npm-pins.json) |
+| Build provenance | Releases after 1.3.1 are set up to be built by GitHub Actions in [caelara-labs/mcp](https://github.com/caelara-labs/mcp) and to carry an npm provenance attestation. 1.3.1 was published before that and has none. `npm audit signatures` shows what yours has. |
+
+For a check that needs no package manager and opens no connection, use the [single-file verifier](https://caelaralabs.com/trust/#regulated).
+
+## What this package can and cannot do
+
+| Can | Cannot |
+|---|---|
+| Send the arguments of a tool call to the host above | Work without a connection: the tools run on our servers |
+| Sign an x402 payment for the quoted amount, within your caps, when a wallet or payer key is set and funded | Send your wallet or payer private key anywhere |
+|  | Show that an action it allows is right: a pass shows what the policy answered |
 
 Powered by Caelara Labs

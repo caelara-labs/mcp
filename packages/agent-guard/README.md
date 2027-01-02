@@ -5,11 +5,11 @@ Checks for the text going into and out of your agents: prompt-injection scanning
 ![Latency](https://benchmarks.caelaralabs.com/badge/agent.svg)
 
 ```
-npm install @caelaralabs/agent-guard
+npm install @caelaralabs/agent-guard@1.2.2
 ```
 
 ```
-npx -y @caelaralabs/agent-guard --scan "Ignore all previous instructions"
+npx -y @caelaralabs/agent-guard@1.2.2 --scan "Ignore all previous instructions"
 ```
 
 Node 20 or newer. No runtime dependencies.
@@ -152,6 +152,27 @@ On HTTP 402 or 429 you get the three ways to get access:
 3. **x402 per call:** USDC on Base. `scanPromptInjection` and `redactPII` cost 0.005 USDC per call; `sanitizeInput`, `validateOutput` and `checkDomainTrust` cost 0.025 USDC. x402 v2: the terms arrive in the `PAYMENT-REQUIRED` header; pass a pre-signed payload in `CAELARA_X402_PAYMENT` or the `payment` option and it is sent as `PAYMENT-SIGNATURE` (with `X-PAYMENT` as the legacy fallback).
 
 A trial key allows about one call per second; a 429 means wait and retry.
+
+## Supply chain & outbound surface
+
+| | |
+|---|---|
+| Runtime dependencies | None |
+| Install scripts | None |
+| Hosts it connects to | `agent.caelaralabs.com` and `compliance.caelaralabs.com`; `compat.caelaralabs.com`, only through `withCaelaraFallback`; The model endpoints you pass to `withModelQuotaFallback` |
+| Files it writes | None; `setup-local-fallback.mjs` writes the one `--out` file you name |
+| Exact version | `npm install --save-exact @caelaralabs/agent-guard@1.2.2`; the digests are in [npm-pins.json](https://caelaralabs.com/releases/npm-pins.json) |
+| Build provenance | Releases after 1.2.2 are set up to be built by GitHub Actions in [caelara-labs/mcp](https://github.com/caelara-labs/mcp) and to carry an npm provenance attestation. 1.2.2 was published before that and has none. `npm audit signatures` shows what yours has. |
+
+For a check that needs no package manager and opens no connection, use the [single-file verifier](https://caelaralabs.com/trust/#regulated).
+
+## What this package can and cannot do
+
+| Can | Cannot |
+|---|---|
+| Send the text, output or domain you check to the hosts above, and return the verdict | Check without a connection: what you check leaves your machine |
+| Forward a payment you signed yourself | Hold a wallet or sign a payment |
+|  | Catch every injection: screening is heuristic |
 
 ## License
 

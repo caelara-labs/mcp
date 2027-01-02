@@ -21,13 +21,14 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test test/"
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=18"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "optionalDependencies": {
     "viem": "2.21.0"
@@ -48,5 +49,10 @@
   ],
   "author": "Open Edge Network <ops@caelaralabs.com>",
   "license": "MIT",
-  "homepage": "https://edge.caelaralabs.com"
+  "homepage": "https://edge.caelaralabs.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caelara-labs/mcp.git",
+    "directory": "packages/open-edge-mcp"
+  }
 }

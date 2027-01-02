@@ -21,7 +21,8 @@
     "node": ">=18"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -45,5 +46,9 @@
   ],
   "author": "Caelara Labs <ops@caelaralabs.com>",
   "license": "MIT",
-  "homepage": "https://edge.caelaralabs.com"
+  "homepage": "https://edge.caelaralabs.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caelara-labs/mcp.git"
+  }
 }

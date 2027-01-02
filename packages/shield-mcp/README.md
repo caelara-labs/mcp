@@ -3,6 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@caelaralabs/shield-mcp?label=npm&color=7FC8A0)](https://www.npmjs.com/package/@caelaralabs/shield-mcp)
 [![ci](https://github.com/caelara-labs/shield-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/caelara-labs/shield-mcp/actions/workflows/ci.yml)
 [![caelara-labs/shield-mcp MCP server](https://glama.ai/mcp/servers/caelara-labs/shield-mcp/badges/score.svg)](https://glama.ai/mcp/servers/caelara-labs/shield-mcp)
+[![OEN Verified](https://github.com/caelara-labs/shield-mcp/actions/workflows/oen-trust-audit.yml/badge.svg)](https://caelaralabs.com/audit/)
 
 **Caelara Shield by Caelara Labs: a pre-execution firewall for AI agents, as an MCP server.** Powered by Caelara Labs (https://caelaralabs.com) · Software that decides and proves, never custody.
 
@@ -17,13 +18,13 @@ It only screens: it never builds, holds keys for, signs or submits anything. Pla
 ## Quickstart (10 seconds)
 
 ```bash
-npx -y @caelaralabs/shield-mcp init
+npx -y @caelaralabs/shield-mcp@1.7.4 init
 ```
 
 Sets up a trial key for this installation, adds the server to `~/.cursor/mcp.json` (existing entries are kept, with a `.bak` copy) and checks that the Shield host answers. Pass `--config <path>` for any other MCP client that reads an `mcpServers` JSON file, or `--dry-run` to preview. Then run the server with:
 
 ```bash
-npx -y @caelaralabs/shield-mcp
+npx -y @caelaralabs/shield-mcp@1.7.4
 ```
 
 ## Runnable examples
@@ -82,7 +83,7 @@ The screening tools call the live Caelara Shield host (`https://shield.caelarala
   "mcpServers": {
     "caelara-shield": {
       "command": "npx",
-      "args": ["-y", "@caelaralabs/shield-mcp"],
+      "args": ["-y", "@caelaralabs/shield-mcp@1.7.4"],
       "env": { "CAELARA_KEY": "your-key" }
     }
   }
@@ -112,12 +113,12 @@ Set two optional variables in the server's `env` so a call that reaches the paym
 
 - **Prepaid key:** the call is retried once with that key and its credits pay for it. Later calls in the session use it directly.
 - **Wallet key:** the server signs a USDC payment on Base for exactly the amount in the payment terms and retries once. The key stays in
-  this process: it is never sent to Caelara Labs or anyone else. Signing needs viem: `npx -y -p @caelaralabs/shield-mcp -p viem shield-mcp`.
+  this process: it is never sent to Caelara Labs or anyone else. Signing needs viem: `npx -y -p @caelaralabs/shield-mcp@1.7.4 -p viem shield-mcp`.
 - **Cap:** each paid retry is counted against `CAELARA_MAX_SPEND` per UTC day in `~/.caelaralabs/spend.json`, so a restart does not reset
   it. A retry that is not paid is not counted. Logs on stderr show amounts and masked keys only.
 - **Plan ahead:** the free `caelara_account_status` tool shows the credits left, the cap and what is left of it today, and a checkout link.
 
-`npx -y @caelaralabs/shield-mcp --print-config` prints the client entry with both variables.
+`npx -y @caelaralabs/shield-mcp@1.7.4 --print-config` prints the client entry with both variables.
 
 ## Behaviour
 
@@ -139,8 +140,29 @@ The first time you run `init`, or the first time the server handles a tool call 
 
 ```bash
 node --test test/*.test.mjs
-npx -y @caelaralabs/shield-mcp --help
+npx -y @caelaralabs/shield-mcp@1.7.4 --help
 ```
+
+## Supply chain & outbound surface
+
+| | |
+|---|---|
+| Runtime dependencies | None; `viem` only if you add it, for signing |
+| Install scripts | None |
+| Hosts it connects to | `shield.caelaralabs.com`, or the host in `CAELARA_SHIELD_URL`; `api.caelaralabs.com` (spend check and account status); `edge.caelaralabs.com` (the public directory); `caelaralabs.com` (one trial key, unless `CAELARA_NO_AUTO_TRIAL=1`) |
+| Files it writes | `~/.caelaralabs/` (key and daily spend); `init` also edits the MCP client file you name and keeps a `.bak` |
+| Exact version | `npm install --save-exact @caelaralabs/shield-mcp@1.7.4`; the digests are in [npm-pins.json](https://caelaralabs.com/releases/npm-pins.json) |
+| Build provenance | Releases after 1.7.4 are set up to be built by GitHub Actions in [caelara-labs/mcp](https://github.com/caelara-labs/mcp) and to carry an npm provenance attestation. 1.7.4 was published before that and has none. `npm audit signatures` shows what yours has. |
+
+For a check that needs no package manager and opens no connection, use the [single-file verifier](https://caelaralabs.com/trust/#regulated).
+
+## What this package can and cannot do
+
+| Can | Cannot |
+|---|---|
+| Send the text, link or token you ask it to screen to the Shield host, and return the verdict | Screen without a connection: what you screen leaves your machine |
+| Sign an x402 payment for the quoted amount, within `CAELARA_MAX_SPEND`, when you set a payer key | Catch every attack: no findings is not proof of safety |
+|  | Carry out, sign or send the action it screened |
 
 ## License
 

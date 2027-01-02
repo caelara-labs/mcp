@@ -1,0 +1,38 @@
+# Publishes one package to npm from this public repository, started by hand. npm trusts this file by name (Trusted Publisher, OIDC), so
+# there is no npm token to keep or to lose, and npm adds the provenance statement: this repository, this commit, this run.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Folder of the package. Its version must not be on npm yet.
+        type: choice
+        required: true
+        options: ['.', 'packages/open-edge-mcp', 'packages/shield-mcp', 'packages/agent-guard']
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: The README names the version that is published
+        run: |
+          name=$(node -p "require('./package.json').name") version=$(node -p "require('./package.json').version")
+          if grep -oE "$name@[0-9]+\.[0-9]+\.[0-9]+" README.md | grep -vxF "$name@$version"; then echo "README.md pins another version than $version"; exit 1; fi
+      - run: if [ -f package-lock.json ]; then npm ci --ignore-scripts; fi
+      - run: npm run build --if-present
+      - run: npm test
+      - run: npm publish

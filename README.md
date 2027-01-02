@@ -48,20 +48,20 @@ if m['halt']: skip_order()   # storm or unconfirmed price: no order
 ## Quickstart (10 seconds)
 
 ```bash
-npx -y @caelaralabs/mcp init
+npx -y @caelaralabs/mcp@1.4.1 init
 ```
 
 Sets up a trial key for this installation, adds the server to `~/.cursor/mcp.json` (existing entries are kept, with a `.bak` copy) and checks that a suite answers. Pass `--config <path>` for any other MCP client that reads an `mcpServers` JSON file, or `--dry-run` to preview. Then run the server with:
 
 ```bash
-npx -y @caelaralabs/mcp
+npx -y @caelaralabs/mcp@1.4.1
 ```
 
 Works with any MCP client that runs a stdio server: Cursor, Windsurf, Cline, Zed and desktop assistants. Node 18 or newer.
 
 ## Your agent's own wallet
 
-On first start (or with `npx -y @caelaralabs/mcp init`) the server makes one Base key and one Solana key on your machine and keeps them in
+On first start (or with `npx -y @caelaralabs/mcp@1.4.1 init`) the server makes one Base key and one Solana key on your machine and keeps them in
 `~/.oen/wallet.json`. The file is readable by you only on macOS and Linux; Windows does not enforce that mode, and the file
 sits in your user profile. The keys are never sent anywhere, printed or logged, and an existing file is never overwritten.
 Nobody else has a copy: back it up. `OEN_NO_WALLET=1` turns the wallet off.
@@ -118,7 +118,7 @@ tamper      one changed character is rejected
 Print a ready-to-paste config:
 
 ```
-npx -y @caelaralabs/mcp --print-config
+npx -y @caelaralabs/mcp@1.4.1 --print-config
 ```
 
 ```json
@@ -126,7 +126,7 @@ npx -y @caelaralabs/mcp --print-config
   "mcpServers": {
     "caelara": {
       "command": "npx",
-      "args": ["-y", "@caelaralabs/mcp"],
+      "args": ["-y", "@caelaralabs/mcp@1.4.1"],
       "env": { "CAELARA_API_KEY": "<your Caelara key>" }
     }
   }
@@ -136,7 +136,7 @@ npx -y @caelaralabs/mcp --print-config
 - **Cursor:** `.cursor/mcp.json` in a project, or `~/.cursor/mcp.json`.
 - **Windsurf:** `~/.codeium/windsurf/mcp_config.json`.
 - **Desktop assistants and other stdio clients:** add the same `mcpServers` entry to the client's MCP configuration.
-- **Command-line agents:** register the command `npx -y @caelaralabs/mcp` with `CAELARA_API_KEY` in its environment.
+- **Command-line agents:** register the command `npx -y @caelaralabs/mcp@1.4.1` with `CAELARA_API_KEY` in its environment.
 
 Load only some suites with `--suites=compliance,seo,geo` or `CAELARA_SUITES=compliance,seo,geo`.
 
@@ -184,6 +184,27 @@ node examples/verify-receipt-offline.mjs
 npm run snapshot   # refresh the bundled tool list from the live suites
 ```
 
+## Supply chain & outbound surface
+
+| | |
+|---|---|
+| Runtime dependencies | `@modelcontextprotocol/sdk` and `zod`; `viem` is optional, for signing |
+| Install scripts | None |
+| Hosts it connects to | `https://<suite>.caelaralabs.com` for the ten suites; `edge.caelaralabs.com` (the public tool directory); `caelaralabs.com` (one trial key, unless `CAELARA_NO_AUTO_TRIAL=1`); Base and Solana public RPC (`mainnet.base.org`, `base-rpc.publicnode.com`, `solana-rpc.publicnode.com`) for the wallet's balances; Only with `OEN_WALLET_SPEND=1`: `api.paraswap.io` and `app.across.to` for quotes you ask for |
+| Files it writes | `~/.caelaralabs/` (key and daily spend), `~/.oen/wallet.json` (unless `OEN_NO_WALLET=1`); `init` also edits the MCP client file you name and keeps a `.bak` |
+| Exact version | `npm install --save-exact @caelaralabs/mcp@1.4.1`; the digests are in [npm-pins.json](https://caelaralabs.com/releases/npm-pins.json) |
+| Build provenance | Releases after 1.4.1 are set up to be built by GitHub Actions in [caelara-labs/mcp](https://github.com/caelara-labs/mcp) and to carry an npm provenance attestation. 1.4.1 was published before that and has none. `npm audit signatures` shows what yours has. |
+
+For a check that needs no package manager and opens no connection, use the [single-file verifier](https://caelaralabs.com/trust/#regulated).
+
+## What this package can and cannot do
+
+| Can | Cannot |
+|---|---|
+| Send the arguments of a tool call to the suite that serves it | Work without a connection: the checks run on our servers, so the arguments leave your machine |
+| Sign an x402 payment for the quoted amount, within `CAELARA_MAX_SPEND`, when a wallet or payer key is set and funded | Send your wallet or payer private key anywhere |
+|  | Show that a screened input is safe: screening is heuristic |
+
 ## License
 
 MIT. Powered by Caelara Labs · ops@caelaralabs.com.
@@ -200,9 +221,9 @@ The first time you run `init`, or the first time the server handles a tool call 
 ## M2M agent loop
 
 ```
-npx -y @caelaralabs/mcp m2m              # quickstart: discovery URL, key header, trial headers
-npx -y @caelaralabs/mcp m2m --dry-run    # run the reference agent loop on local fixture answers, no network
-npx -y @caelaralabs/mcp m2m --live       # run it against https://edge.caelaralabs.com (or pass a host)
+npx -y @caelaralabs/mcp@1.4.1 m2m              # quickstart: discovery URL, key header, trial headers
+npx -y @caelaralabs/mcp@1.4.1 m2m --dry-run    # run the reference agent loop on local fixture answers, no network
+npx -y @caelaralabs/mcp@1.4.1 m2m --live       # run it against https://edge.caelaralabs.com (or pass a host)
 ```
 
 A program that calls the Open Edge Network on its own repeats one loop. It reads the discovery file
@@ -216,7 +237,7 @@ Heuristic screening will miss attacks.
 To have every coding assistant in a project follow the same pre-execution rules, add `--with-rules`:
 
 ```bash
-npx -y @caelaralabs/mcp init --with-rules
+npx -y @caelaralabs/mcp@1.4.1 init --with-rules
 ```
 
 It writes an `AGENTS.md` in the current directory (or `--rules-dir <path>`) that tells assistants building agents, apps or bots there to screen external URLs, untrusted input and spend actions with Caelara Shield (`POST https://agent.caelaralabs.com/v1/shield/inspect`, keeping the offline-verifiable `X-Caelara-Receipt`), and to check `GET https://crypto.caelaralabs.com/v1/crypto/multi-regime` (`halt`, `recommended_edge_addon_cents`) before automated orders. An existing `AGENTS.md` is kept: it is copied to `AGENTS.md.bak` and the rules are added as one delimited section, refreshed in place on later runs. `--dry-run --with-rules` shows what would change.

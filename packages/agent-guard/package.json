@@ -29,14 +29,15 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node scripts/postbuild.mjs",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "setup:local-fallback": "node scripts/setup-local-fallback.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -55,5 +56,10 @@
   ],
   "author": "Caelara Labs <ops@caelaralabs.com>",
   "license": "MIT",
-  "homepage": "https://caelaralabs.com"
+  "homepage": "https://caelaralabs.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/caelara-labs/mcp.git",
+    "directory": "packages/agent-guard"
+  }
 }
